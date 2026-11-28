@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="A self-paced workbook for planning and building a useful WAF portfolio web app with an AI coding assistant." />
+  <title>WAF Project Self-Study Workbook | Mentorship</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17223b;
+      --soft: #4b5670;
+      --paper: #f3f1e7;
+      --rule: #d8d1bc;
+      --amber: #70480e;
+      --shadow: 0 1px 2px rgb(23 34 59 / 6%), 0 6px 20px rgb(23 34 59 / 7%);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; color: var(--ink); background: var(--paper);
+      background-image: radial-gradient(circle at 1px 1px, rgb(23 34 59 / 5%) 1px, transparent 0);
+      background-size: 22px 22px; font: 1.03rem/1.7 system-ui, sans-serif;
+    }
+    h1, h2, h3 { margin: 0; font-family: Georgia, serif; line-height: 1.2; }
+    p { margin: 0 0 1rem; }
+    a { color: var(--amber); text-underline-offset: .18em; }
+    a:hover { text-decoration-thickness: 2px; }
+    :focus-visible { outline: 3px solid #9a5d00; outline-offset: 3px; }
+    code { font-family: Consolas, monospace; overflow-wrap: anywhere; }
+    :not(pre) > code { background: #eae6d9; padding: .1em .3em; border-radius: 4px; }
+    .skip { position: absolute; top: .5rem; left: .5rem; z-index: 1; background: white; padding: .5rem; transform: translateY(-200%); }
+    .skip:focus { transform: none; }
+    .topnav {
+      display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; align-items: center;
+      padding: .8rem max(1rem, calc((100% - 1040px) / 2));
+      border-bottom: 1px solid var(--rule); background: var(--paper);
+    }
+    .brand { color: var(--ink); font: italic 600 1.1rem Georgia, serif; }
+    .topnav nav { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin-left: auto; font-size: .88rem; font-weight: 700; }
+    .wrap { max-width: 920px; margin: auto; padding: 0 1.25rem 5rem; }
+    .hero { text-align: center; padding: 3rem 0 1.5rem; }
+    .stamp {
+      width: 110px; height: 110px; margin: 0 auto 1.5rem; border: 2px dashed #b8791c;
+      border-radius: 50%; display: grid; place-items: center; transform: rotate(-5deg);
+      color: var(--amber); font: 600 .72rem/1.4 Consolas, monospace;
+    }
+    .hero h1 { font-size: clamp(2.4rem, 1.3rem + 4vw, 3.8rem); font-style: italic; font-weight: 500; }
+    .hero p { max-width: 690px; margin: .9rem auto; color: var(--soft); font-size: 1.1rem; }
+    .eyebrow { display: block; color: var(--amber); font: 600 .75rem/1.4 Consolas, monospace; text-transform: uppercase; margin-bottom: .45rem; }
+    .panel, .card, details { background: white; border: 1px solid var(--rule); border-radius: 12px; box-shadow: var(--shadow); }
+    .panel { padding: clamp(1.2rem, 4vw, 2rem); margin: 1.5rem 0; }
+    .panel h2 { font-size: 1.5rem; margin-bottom: .7rem; }
+    .step { margin: 3.4rem 0; }
+    .step > h2 { font-size: clamp(1.7rem, 1.25rem + 1.5vw, 2.2rem); margin-bottom: .6rem; }
+    .step h3, .panel h3 { font-size: 1.25rem; margin: 1.5rem 0 .5rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: .8rem; }
+    .card { padding: 1rem 1.1rem; }
+    .card h3 { margin: 0 0 .4rem; font-size: 1.1rem; }
+    .card p { font-size: .95rem; }
+    .note { border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.15rem; margin: 1.2rem 0; }
+    .info { background: #eef1f7; border-color: #c9d2e6; }
+    .tip { background: #f1e1be; border-color: #e2c98a; }
+    .warning { background: #f5e1dc; border-color: #e3b6ac; }
+    .success { background: #e1eee6; border-color: #b9d8c5; }
+    .note > :last-child, .card > :last-child { margin-bottom: 0; }
+    details { margin: 1rem 0; padding: .9rem 1rem; }
+    summary { cursor: pointer; font-weight: 700; }
+    details p { margin: .8rem 0; }
+    pre {
+      margin: .8rem 0 0; padding: 1rem; border-radius: 8px; background: #1e2735;
+      color: #f5f7fb; white-space: pre-wrap; overflow-wrap: anywhere; font: .9rem/1.6 Consolas, monospace;
+    }
+    li + li { margin-top: .35rem; }
+    .footer { padding-top: 1rem; border-top: 1px solid var(--rule); color: var(--soft); }
+    @media (max-width: 600px) {
+      .topnav nav { margin-left: 0; }
+      .hero { padding-top: 2rem; }
+      .wrap { padding-inline: 1rem; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    @media print {
+      .topnav, .skip { display: none; }
+      body { background: white; }
+      .wrap { max-width: none; padding: 0; }
+      .panel, .card { break-inside: avoid; }
+      pre { color: black; background: #eee; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#lesson">Skip to workbook</a>
+  <header class="topnav">
+    <a class="brand" href="index.html">Mentorship</a>
+    <nav aria-label="Workbook sections">
+      <a href="#start">Start</a>
+      <a href="#concepts">Learn</a>
+      <a href="#goal">Plan</a>
+      <a href="#build">Build</a>
+      <a href="#review">Reflect</a>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <header class="hero">
+      <div class="stamp">SELF-STUDY<br />WORKBOOK</div>
+      <h1 id="lesson" tabindex="-1">Your WAF Project, Your Decisions</h1>
+      <p>Learn at your own pace, design a useful portfolio web app, and use an AI coding assistant without handing over your judgment.</p>
+    </header>
+
+    <section class="panel" id="start">
+      <span class="eyebrow">Start here</span>
+      <h2>How to use this workbook</h2>
+      <p>Your goal is a <strong>working web application</strong> that helps someone understand or tune an existing web application firewall (WAF), not just a collection of sample screens. The examples describe a local policy lab; you can choose a different, defensible WAF-related problem.</p>
+      <ol>
+        <li>Create a project notebook in your own document or repository. Write your answers, decisions, test results, and next action there. <strong>This page does not save your work.</strong></li>
+        <li>Work through the sections in order the first time. Try each question before opening a hint; compare your answer, then revise it in your own words.</li>
+        <li>Copy a prompt into your coding assistant, replace every bracketed item with your own context, and review its response. The prompts are editable templates, not automatic commands.</li>
+        <li>Pause at each checkpoint. If evidence is missing, use the suggested next action rather than marking it complete. You can return to earlier decisions.</li>
+      </ol>
+      <p><strong>Pace:</strong> allow roughly 60–90 minutes for concepts and planning, in shorter sessions if useful. Building and verification take multiple further sessions; your experience and chosen stack determine how long. No deadline is assumed.</p>
+      <div class="note warning"><strong>Safety first:</strong> use only systems you own or are authorized to test, with synthetic data. Keep the lab local by default. Never send secrets, private logs, real request bodies, or other people's information to an AI service.</div>
+      <p>Resources: <a href="waf-project-studio.html">original project studio</a>, <a href="waf-lectures/01-what-is-a-waf.md">WAF introduction</a>, and <a href="tiny-waf-research.md">project research</a>. Consult current official documentation for your chosen tools.</p>
+    </section>
+
+    <section class="step" id="concepts">
+      <span class="eyebrow">01 · Understand before building</span>
+      <h2>What happens to a web request?</h2>
+      <p>A browser or test client sends an HTTP request to an application. A <strong>reverse proxy</strong> can receive that request first and forward it to the <strong>upstream</strong> application. A <strong>WAF engine</strong>, integrated into that path, evaluates supported request data using a <strong>ruleset</strong>: a collection of conditions and actions.</p>
+      <div class="grid">
+        <article class="card"><h3>Rule match</h3><p>A condition matched. It is an observation, not proof that the request is malicious.</p></article>
+        <article class="card"><h3>Detection-only</h3><p>The policy can report that it would block while allowing the request to continue. Confirm the selected stack's actual behavior.</p></article>
+        <article class="card"><h3>False positive</h3><p>A legitimate request matches a rule. A narrow, reviewed exception may reduce disruption but can also reduce coverage.</p></article>
+      </div>
+      <p>A WAF is one layer, not a guarantee of security. It cannot replace correct application authorization, validation, patching, and other defenses. Inspection varies with the integration and configuration.</p>
+      <h3>Try it before opening the answer</h3>
+      <ol>
+        <li>Draw a request from client to proxy/WAF to upstream. Label the job of each part and name where the rules come from.</li>
+        <li>A rule matches in detection-only mode. What would you need to establish whether the upstream received the request?</li>
+        <li>The upstream is unavailable. Is that automatically a WAF block? Why?</li>
+      </ol>
+      <details>
+        <summary>Check your reasoning</summary>
+        <p>A rule event tells you about inspection, not necessarily delivery. Correlate a unique request ID with reliable upstream receipt records; if the evidence is absent or unreliable, report the outcome as unknown. An upstream failure is an infrastructure outcome, not automatically a policy block. Revisit the <a href="waf-lectures/01-what-is-a-waf.md">WAF introduction</a> if these distinctions are unclear.</p>
+      </details>
+      <div class="note success"><strong>Ready to move on:</strong> explain the three jobs and the difference between a match, a block, and upstream receipt without looking. If not, draw the path again using one example request.</div>
+    </section>
+
+    <section class="step" id="goal">
+      <span class="eyebrow">02 · Decide what is worth building</span>
+      <h2>Choose a person and a problem</h2>
+      <p>“A WAF dashboard” describes a solution, not why anyone needs it. Begin with a hypothesis about a person and an observable difficulty. Your project should solve a small real workflow while demonstrating your own engineering decisions.</p>
+      <div class="note info">
+        <p><strong>Worked example, not validated research:</strong> A developer testing a small self-hosted application finds rule matches hard to interpret and is unsure whether a legitimate request reached the app.</p>
+        <p><strong>Proposed goal:</strong> In a local usability session, two participants can find a real WAF event and explain whether receipt at the test app is confirmed, blocked, failed, or unknown. Record their actions, time, and confusion.</p>
+        <p>Two participants may reveal usability problems; they cannot establish market demand or prove security effectiveness.</p>
+      </div>
+      <h3>Your turn: write a goal card</h3>
+      <ol>
+        <li>In your notebook, complete: “For <em>[specific user]</em>, it is difficult to <em>[task]</em> because <em>[suspected problem]</em>.”</li>
+        <li>Write: “By <em>[my chosen date]</em>, I will test whether <em>[observable result]</em> using <em>[evidence]</em>.” Separate facts from guesses.</li>
+        <li>Choose how to check the need: observe an authorized user doing the task, ask 3–5 potential users what they do now, or document why you cannot yet reach users. Do not treat guesses as interview findings.</li>
+      </ol>
+      <details>
+        <summary>Hint: make a vague goal measurable</summary>
+        <p>Replace “make security easier” with a specific action: “find a rule event and explain the evidence for the forwarding outcome.” Decide who tries it, in what environment, what you will record, and what would make you revise the idea.</p>
+      </details>
+      <details>
+        <summary>AI prompt 1 · Challenge my goal</summary>
+        <pre><code>I am planning a WAF-related portfolio web app. My user is [user], their
+problem is [problem], and the outcome I want to test is [outcome].
+My experience, time, and access to potential users: [constraints].
+
+Challenge the assumptions without writing code. Ask up to five questions,
+offer two small alternative goals, and suggest one safe, observable
+usability test. Separate facts from hypotheses and explain what evidence
+would change the recommendation. Do not invent users or feedback.</code></pre>
+      </details>
+      <div class="note tip"><strong>Decision checkpoint:</strong> In one sentence, name the person, the problem, and an observable result. If your outcome cannot be observed, narrow it before choosing features.</div>
+    </section>
+
+    <section class="step" id="scope">
+      <span class="eyebrow">03 · Define a useful first slice</span>
+      <h2>Turn your goal into a user journey</h2>
+      <p>A <strong>minimum viable product (MVP)</strong> is the smallest coherent experience that tests your goal. It can be limited, but its central behavior must work with a real integration. Mock events can help design the interface if they are clearly labeled; they are not evidence of a working WAF.</p>
+      <h3>Illustrative journey</h3>
+      <ol>
+        <li>A developer opens your browser UI and sees the health of the local proxy and a fixed test app.</li>
+        <li>They send a synthetic request through a supported proxy and WAF in detection-only mode.</li>
+        <li>They inspect a real, sanitized event and see the rule decision separately from the evidence about forwarding.</li>
+        <li>In a later milestone, they review a narrow exception, compare outcomes, and roll it back.</li>
+      </ol>
+      <p><strong>First slice:</strong> browser UI, backend, fixed authorized upstream, real events, health and error states. <strong>Later:</strong> validated configuration changes, comparison and rollback. <strong>Not now:</strong> public hosting, autonomous blocking, threat feeds, or claiming complete protection.</p>
+      <p>In your notebook write the user's steps and the visible result of each. Cross out a feature that does not support your chosen outcome. List a limitation the user will see. An externally useful tool needs an eventual documented path to an authorized user's own test application, with a separate safety review; it need not support arbitrary upstreams in the first spike.</p>
+      <details>
+        <summary>AI prompt 2 · Shape my MVP</summary>
+        <pre><code>My approved goal is [goal], and my proposed user journey is [journey].
+I need a local-first browser web app, not only a CLI or a mockup.
+Separate must-have, later, and not-now features with reasons.
+Write 5–7 Given/When/Then criteria for real WAF events, forwarding
+evidence, upstream failure, privacy, and empty/loading/error states.
+Identify the smallest integration experiment and what could invalidate
+this plan. Treat [constraints] as constraints, not verified capabilities.</code></pre>
+      </details>
+      <div class="note success"><strong>Checkpoint:</strong> Can you describe one complete browser-to-result journey and explain which component supplies the real event? If not, simplify the journey or return to the concepts section.</div>
+    </section>
+
+    <section class="step" id="architecture">
+      <span class="eyebrow">04 · Design before coding</span>
+      <h2>Draw two connected paths</h2>
+      <p>The <strong>data plane</strong> handles the test request. The <strong>control plane</strong> is your browser UI and backend: it reads health and events and, only later, manages reviewed configuration changes. Your code coordinates established components; it does not need to implement a new WAF engine.</p>
+      <pre><code>DATA:     test client → proxy + WAF → fixed test app
+                           │                 │
+                           └── events    receipt record
+                                  ↓          ↓
+CONTROL:  browser UI ↔ project backend ↔ validated configuration
+                        status, events, and later: compare / rollback</code></pre>
+      <p>This is a candidate, not an integration guarantee. Check whether your chosen proxy connector, engine, and ruleset work together and expose the data you need.</p>
+      <h3>Make an architecture card</h3>
+      <ol>
+        <li>Draw each component and label where it runs: browser, backend, proxy/connector, engine, ruleset, test app, and any event storage.</li>
+        <li>Label arrows with what crosses them: synthetic request, sanitized event, health response, or reviewed configuration. Identify the source of the request ID and the upstream receipt.</li>
+        <li>Mark trust boundaries and failure states. What does the UI show if the WAF event source fails, the upstream fails, or the evidence cannot establish delivery?</li>
+        <li>Compare two compatible options using official documentation, maintenance, licensing, your experience, and ability to test the journey. Record versions and unresolved questions.</li>
+      </ol>
+      <div class="note warning"><strong>Local does not mean automatically safe:</strong> bind published host ports to loopback and verify actual container port mappings. Before any management endpoint changes configuration, address untrusted browser origins, CSRF, and Host-header/DNS-rebinding risks. Remote access needs a separate design.</div>
+      <details>
+        <summary>Worked decision record</summary>
+        <p><strong>Choice:</strong> select a documented proxy/engine integration after a local spike. <strong>Alternative:</strong> another integration that supports the same rule format. <strong>Reason:</strong> the chosen option actually produces correlatable events in our test. <strong>Revisit if:</strong> scoped exclusions, safe logging, or reliable receipt evidence cannot be demonstrated. These are selection criteria, not claims about a particular product.</p>
+      </details>
+      <details>
+        <summary>AI prompt 3 · Review my architecture</summary>
+        <pre><code>Review my goal, user journey, constraints, and sketch: [paste them].
+Inspect the existing workspace before proposing dependencies; do not
+modify it yet. Compare two feasible proxy/engine/ruleset combinations.
+Show data and control paths, interfaces, request-ID and upstream-receipt
+evidence, event schema, trust boundaries, health/error states, and
+deployment. Identify official sources and versions I must check for
+compatibility, detection-only, logging, scoped exceptions, and rollback.
+Recommend a small integration spike, state trade-offs and unknowns, and
+do not invent APIs or claim production readiness.</code></pre>
+      </details>
+      <div class="note tip"><strong>Checkpoint:</strong> Explain where each event originates and which component you will build. If the assistant cannot cite an actual supported integration, verify the documentation or try another option before proceeding.</div>
+    </section>
+
+    <section class="step" id="ai">
+      <span class="eyebrow">05 · Use AI deliberately</span>
+      <h2>Make the assistant a collaborator, not an autopilot</h2>
+      <p>A useful prompt provides <strong>context</strong>, a concrete <strong>task</strong>, <strong>constraints</strong>, and the <strong>output and evidence</strong> you need. “Build a secure WAF dashboard” omits the user, boundary, and evidence. Rewrite it for your own journey before comparing it with the prompt templates here.</p>
+      <ol>
+        <li><strong>Predict:</strong> write what you expect the next change to do and how you will verify it.</li>
+        <li><strong>Ask:</strong> give the assistant only authorized, non-sensitive context and request one small change or explanation.</li>
+        <li><strong>Inspect:</strong> read the diff, dependency changes, commands, and cited source. Ask what could be wrong and which assumption is unverified.</li>
+        <li><strong>Test and explain:</strong> run the relevant test, record the actual result, and explain the change without AI. Reject or revise suggestions you cannot justify.</li>
+      </ol>
+      <details>
+        <summary>Prompt for a concept you do not understand</summary>
+        <pre><code>Explain [concept] in the context of my project [brief description].
+Give a small synthetic example, distinguish it from [related concept],
+and ask me one question before showing the answer. Point me to official
+documentation to verify the behavior. Do not change files.</code></pre>
+      </details>
+      <details>
+        <summary>Prompt for reviewing a risky suggestion</summary>
+        <pre><code>Review this proposed change [sanitized diff or description] against
+my goal and local-only boundaries. Identify one possible mistake, one
+test that could reveal it, and one primary source to check. Explain the
+trade-off and what remains unknown. Do not apply changes yet.</code></pre>
+      </details>
+      <p><strong>Self-check:</strong> What is one place the latest answer could be wrong, what will you test, and which primary source will you consult? Write all three before accepting it.</p>
+    </section>
+
+    <section class="step" id="build">
+      <span class="eyebrow">06 · Build in small verified milestones</span>
+      <h2>From plan to working web app</h2>
+      <p>Choose your next unfinished milestone. Replace brackets in its prompt and copy it manually into your assistant. Carry forward your decisions and actual results; do not run the whole kit blindly. For each stage write: expected behavior, actual observation, evidence, remaining uncertainty, and next action.</p>
+      <div class="note warning"><strong>Boundary for every stage:</strong> use authorized local test systems and synthetic requests; bind management and published proxy ports to host loopback by default. Do not put request bodies, cookies, authorization headers, query strings, full URLs, or matched values into retained logs or reports. Detection-only is the default until you deliberately test local blocking.</div>
+
+      <h3>1. Inspect and plan</h3>
+      <p><strong>Do:</strong> inspect your workspace and existing tests before adding tools. Choose a first milestone that removes the riskiest uncertainty. <strong>Evidence:</strong> an ordered backlog and a command or observation for each milestone.</p>
+      <details>
+        <summary>AI prompt 4 · Inventory and backlog</summary>
+        <pre><code>Our approved goal, journey, architecture, and boundaries are [context].
+Inspect this workspace, tests, frameworks, and dependency manifests.
+Report what can be reused, what is missing, and conflicting assumptions.
+Do not modify files yet. Propose 5–8 ordered milestones with prerequisites,
+visible results, test commands, and a rough effort range. Mark unverified
+versions and commands. Identify the first integration spike and wait for
+my approval before adding dependencies or generating code.</code></pre>
+      </details>
+      <p><strong>If stuck:</strong> ask which unknown could make the whole design impossible, then investigate that one first.</p>
+
+      <h3>2. Prove the real integration</h3>
+      <p><strong>Do:</strong> run an authorized sample app behind your chosen proxy and WAF. Verify detection-only behavior before building a polished dashboard. <strong>Evidence:</strong> real events plus matching upstream receipt records, not invented output.</p>
+      <details>
+        <summary>AI prompt 5 · Integration spike</summary>
+        <pre><code>Implement only the approved local spike for [chosen stack]. Verify
+compatibility using official documentation and tested, pinned versions.
+Show an authorized local sample app receiving traffic through the proxy
+and WAF in detection-only mode, using a harmless lab-specific test rule
+or case. Bind published host ports to loopback and keep the upstream fixed.
+Document which HTTP data is and is not inspected.
+
+Verify a normal request, a rule match still forwarded, correlated upstream
+receipt, and an unavailable upstream. Report exact commands, observations,
+limitations, and unsupported capabilities. Never fabricate evidence; stop
+if the stack cannot safely produce the required events.</code></pre>
+      </details>
+      <p><strong>If stuck:</strong> isolate one boundary at a time: does the sample app respond directly, does the proxy reach it, and does the WAF emit a sanitized event? If a capability is unsupported, revise the design rather than pretending it works.</p>
+
+      <h3>3. Build the browser and backend foundation</h3>
+      <p><strong>Do:</strong> expose useful status in a browser. <strong>Evidence:</strong> a user can distinguish healthy services from an unavailable upstream, and management requests from untrusted origins are rejected.</p>
+      <details>
+        <summary>AI prompt 6 · Health and management boundaries</summary>
+        <pre><code>Using [approved stack and observed spike results], implement the smallest
+browser UI and backend reporting proxy, WAF, and upstream health. Reuse
+existing conventions. Bind management to loopback, validate allowed Host
+and Origin values, and protect state-changing endpoints against CSRF.
+Do not add remote administration. Show accessible loading, healthy,
+unavailable, and error states. Add focused tests for status, upstream
+failure, and rejected untrusted management requests; run them and report
+the results and remaining limitations.</code></pre>
+      </details>
+      <p><strong>If stuck:</strong> decide which service produces each health signal. A process being alive does not necessarily mean requests can pass through the complete path.</p>
+
+      <h3>4. Show real, privacy-safe decisions</h3>
+      <p><strong>Do:</strong> connect the verified event source to a readable event list and detail view. <strong>Evidence:</strong> a real event, a clear inspection decision, and separately supported forwarding evidence or “unknown.”</p>
+      <details>
+        <summary>AI prompt 7 · Event pipeline and UI</summary>
+        <pre><code>Build the next slice for [verified event source]. Define a validated
+event with request ID, timestamp, policy version, rule ID when available,
+inspection decision, and forwarding outcome with evidence or unknown.
+Map real engine data; label sample data. Do not retain request bodies,
+cookies, authorization headers, query strings, full URLs, or matched values.
+Show an accessible event list and details, with empty, loading, stale-source,
+and error states. Test normal, would-block, unknown-forwarding, and upstream
+failure cases. Check synthetic sensitive markers across application, proxy,
+and WAF logs. Run tests and distinguish observed from inferred outcomes.</code></pre>
+      </details>
+      <p><strong>If stuck:</strong> sketch a single event and label the source of every field. If no source proves a field, display “unknown”; do not derive delivery from a rule match alone.</p>
+
+      <h3>5. Add a reviewed tuning workflow</h3>
+      <p><strong>Do:</strong> only if the spike established support, implement one narrowly scoped rule-and-route exception with review, validation, and rollback. <strong>Evidence:</strong> before/after results, unaffected controls, and a restored prior version.</p>
+      <details>
+        <summary>AI prompt 8 · Compare, apply, and undo</summary>
+        <pre><code>For [verified connector and ruleset], implement one supported
+route-and-rule-scoped exception. Show the exact change for user review;
+validate before activation, keep the last known-good version, and provide
+explicit rollback. Do not disable broad rule categories or silently continue
+after a failed apply. Compare identical synthetic cases before and after.
+Test the target case, at least three unrelated rule-matching cases, rollback,
+and invalid configuration leaving the prior version active. Stop and report
+unsupported requirements instead of simulating success.</code></pre>
+      </details>
+      <p><strong>If stuck:</strong> show a read-only proposed change first. If safe scoped changes or rollback cannot be verified, defer this feature and explain why.</p>
+
+      <h3>6. Test opt-in local blocking</h3>
+      <p><strong>Do:</strong> keep detection-only as default; explicitly enable blocking only in your authorized lab. <strong>Evidence:</strong> correlated request IDs, reliable receipt records, and distinct UI states for policy and infrastructure outcomes.</p>
+      <details>
+        <summary>AI prompt 9 · Blocking and failure tests</summary>
+        <pre><code>Extend [working local stack] with explicit, reversible local-only blocking;
+keep detection-only as the default. Add integration tests for ordinary
+forwarding, detection-only match with upstream receipt, opt-in block with
+no upstream receipt, invalid config, upstream failure, and the chosen
+WAF/proxy failure behavior. Use unique synthetic request IDs and reliable
+upstream receipt records; do not infer non-delivery from a status code.
+Check host loopback bindings and sensitive-marker absence in every
+component's logs. Run the smallest relevant suite and report failures.</code></pre>
+      </details>
+      <p><strong>If stuck:</strong> verify that the receipt recorder itself works before interpreting an absent ID. Decide and document fail-open versus fail-closed separately; detection-only does not settle it.</p>
+
+      <h3>7. Package and explain</h3>
+      <p><strong>Do:</strong> document what you actually built and how another person can reproduce it. <strong>Evidence:</strong> a fresh local walkthrough, recorded test results, limitations, and a clear separation between your work and reused components.</p>
+      <details>
+        <summary>AI prompt 10 · Portfolio review</summary>
+        <pre><code>Review the implemented project and actual test results, not just plans.
+Help me write a README with the problem, web-app journey, architecture,
+verified dependencies and versions, local setup, tests, security boundaries,
+limitations, and troubleshooting. Draft a demo and a decision log that
+distinguishes my work from the reused engine and rules. Identify unsupported
+claims and missing evidence. Do not invent benchmarks or user feedback,
+claim perfect protection, or call the project production-ready. List
+questions I should be able to answer in an interview.</code></pre>
+      </details>
+      <p><strong>If stuck:</strong> have another person follow your setup without you operating their keyboard. Record the first point of confusion and improve that instruction.</p>
+    </section>
+
+    <section class="step" id="evidence">
+      <span class="eyebrow">07 · Check the evidence</span>
+      <h2>What would convince you it works?</h2>
+      <p>Define supported request types and environment first. These are target checks, not claims that a project already passes them.</p>
+      <ol>
+        <li><strong>Ordinary request:</strong> the upstream records its unique ID and the UI presents the available forwarding evidence.</li>
+        <li><strong>Detection-only match:</strong> the UI reports “would block,” and the upstream records the same ID. A rule event alone is not receipt evidence.</li>
+        <li><strong>Opt-in local block:</strong> the UI reports the policy block and reliable upstream records show no receipt for the ID. Verify the recorder and observation window first.</li>
+        <li><strong>Failure:</strong> an unavailable upstream and an unavailable event source are reported separately; neither is silently presented as a successful request or a WAF block.</li>
+        <li><strong>Exception and rollback:</strong> the target outcome changes, at least three unrelated matching cases retain their outcomes, and rollback restores the old outcome. Invalid configuration leaves the prior version active.</li>
+        <li><strong>Privacy:</strong> plant synthetic markers in sensitive fields and inspect the app, proxy, WAF logs, and exported reports for leakage. Include failure/error paths in your checks.</li>
+      </ol>
+      <details>
+        <summary>Worked example: what can I conclude?</summary>
+        <p><strong>Illustrative observations:</strong> request ID A appears in a detection-only rule event and in reliable upstream receipts; request ID B appears in a rule event but the receipt source is unavailable. For A, say “matched; upstream receipt confirmed.” For B, say “matched; forwarding unknown.” Neither event proves malicious intent. These are examples, not measured results.</p>
+      </details>
+      <p>For broader regression, the research suggests a corpus of 20 ordinary cases; choose and document your own. A small synthetic corpus cannot establish real-world detection accuracy. For performance claims, measure a no-WAF baseline and report environment, workload, p50/p95, and errors; never invent numbers.</p>
+    </section>
+
+    <section class="step" id="stuck">
+      <span class="eyebrow">08 · Learn through obstacles</span>
+      <h2>A practical recovery routine</h2>
+      <ol>
+        <li><strong>Stop safely:</strong> if a command, exposure, or configuration is unclear, do not execute it. Preserve the last known-good configuration.</li>
+        <li><strong>Describe the gap:</strong> “I expected [result], observed [result], and checked [evidence].” Redact secrets and private data first.</li>
+        <li><strong>Reduce the problem:</strong> test one boundary or assumption at a time, consult the specific version's official documentation, and record what you tried.</li>
+        <li><strong>Seek help:</strong> ask the assistant or a knowledgeable person for one diagnostic step and why it is safe. If blocked by authorization, unsupported behavior, or possible exposure, stop and get appropriate help instead of bypassing it.</li>
+      </ol>
+      <details>
+        <summary>AI prompt · Help me diagnose, not guess</summary>
+        <pre><code>I am working locally on [milestone]. I expected [result], observed
+[sanitized result], and already tried [steps]. My versions are [versions].
+Suggest the smallest safe diagnostic step, what each possible observation
+would mean, and the official documentation to check. Ask for missing
+information rather than inventing it. Do not change files or weaken
+security boundaries without my review.</code></pre>
+      </details>
+      <p><strong>When time is short:</strong> finish and document the smallest verified vertical slice rather than adding untested features. Record the deferred work and the reason.</p>
+    </section>
+
+    <section class="step" id="review">
+      <span class="eyebrow">09 · Reflect, adapt, and present</span>
+      <h2>Turn your work into a portfolio story</h2>
+      <p>In your notebook rate each item <strong>done, partly done, or not yet</strong>, and link to actual evidence: user problem and goal; architecture and alternatives; real end-to-end event; failure and privacy checks; reproducible setup; honest limitations. A “not yet” is a next action, not a judgment of your ability.</p>
+      <h3>Review your learning strategy</h3>
+      <ol>
+        <li>Which milestone moved forward? What evidence supports that judgment?</li>
+        <li>Where did your approach fail or consume too much time? Name a strategy to change, such as testing one boundary earlier or checking documentation before coding.</li>
+        <li>Which AI suggestion did you question, what source or test did you use, and what decision did you make?</li>
+        <li>What is the next 20–30 minute task, and what result would make you stop or reconsider?</li>
+      </ol>
+      <p><strong>Fade the scaffolds:</strong> at first use the full prompts and checkpoints; once you can independently plan and explain a completed slice, write your own prompt and checkpoint for the next one. Return to the templates whenever you need them.</p>
+      <h3>Practice a two-minute explanation</h3>
+      <p>Describe the user and problem, trace one request, explain what you built versus reused, demonstrate one observed result and one failure, and state a limitation. Credit AI assistance honestly. Never claim perfect detection, production readiness, user demand, or performance without evidence.</p>
+      <details>
+        <summary>Optional: invite a mentor or peer</summary>
+        <p>Ask them to listen to your goal, try the documented local journey, and ask which evidence supports a result. Have them prompt you to diagnose a specific gap rather than make the decisions for you. If no one is available, record your own explanation and compare it with your evidence.</p>
+      </details>
+    </section>
+
+    <section class="panel">
+      <span class="eyebrow">Copy into your notebook</span>
+      <h2>My reusable session card</h2>
+      <pre><code>Today I will: [one WAF-project task and observable result]
+Before I start, I know: [relevant fact or earlier result]
+My approach and time limit: [strategy; time]
+I will check progress by: [specific milestone and evidence]
+If I get stuck: [safe diagnostic or person/source to consult]
+Actual result and evidence: [what happened and where recorded]
+Next time I will change: [strategy, not an ability judgment]
+Next smallest task: [task]</code></pre>
+    </section>
+
+    <footer class="footer">
+      <p>Return to the <a href="index.html">lesson index</a>, the <a href="waf-project-studio.html">original project studio</a>, or the <a href="waf-lectures/README.md">WAF lecture tutorials</a>. Keep your notebook separately; this workbook does not persist responses.</p>
+    </footer>
+  </main>
+</body>
+</html>
