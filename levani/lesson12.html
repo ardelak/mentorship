@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="A self-paced workbook for planning and building a useful WAF portfolio web app with an AI coding assistant." />
-  <title>WAF Project Self-Study Workbook | Mentorship</title>
+  <meta name="description" content="A self-paced workbook for improving and publishing the Study Buddy Chrome extension with an AI coding assistant." />
+  <title>Study Buddy Self-Study Workbook | Mentorship</title>
   <style>
     :root {
       color-scheme: light;
@@ -94,9 +94,10 @@
     <a class="brand" href="index.html">Mentorship</a>
     <nav aria-label="Workbook sections">
       <a href="#start">Start</a>
-      <a href="#concepts">Learn</a>
       <a href="#goal">Plan</a>
-      <a href="#build">Build</a>
+      <a href="#architecture">Design</a>
+      <a href="#build">Improve</a>
+      <a href="#publish">Publish</a>
       <a href="#review">Reflect</a>
     </nav>
   </header>
@@ -104,351 +105,363 @@
   <main class="wrap">
     <header class="hero">
       <div class="stamp">SELF-STUDY<br />WORKBOOK</div>
-      <h1 id="lesson" tabindex="-1">Your WAF Project, Your Decisions</h1>
-      <p>Learn at your own pace, design a useful portfolio web app, and use an AI coding assistant without handing over your judgment.</p>
+      <h1 id="lesson" tabindex="-1">Study Buddy: From Prototype to Product</h1>
+      <p>Improve your study companion, understand your own design decisions, and prepare a Chrome extension that other students can actually use.</p>
     </header>
 
     <section class="panel" id="start">
-      <span class="eyebrow">Start here</span>
-      <h2>How to use this workbook</h2>
-      <p>Your goal is a <strong>working web application</strong> that helps someone understand or tune an existing web application firewall (WAF), not just a collection of sample screens. The examples describe a local policy lab; you can choose a different, defensible WAF-related problem.</p>
+      <span class="eyebrow">Start here · your project</span>
+      <h2>Build on what you have already made</h2>
+      <p>In the 28 November mentoring session, you built a Study Buddy prototype with tasks, a timer, a pause button, and a focus mode. The extension was loaded locally and reportedly blocked YouTube during an active timer. That is a promising <strong>first observation</strong>, not proof that every case works. Find your actual project folder and repeat the check before changing code.</p>
+      <p>Your goal now is to make the extension reliable and understandable, prepare it for Chrome Web Store review, and investigate a possible web companion. Start from the existing code and project brief; do not ask AI to generate a replacement from scratch.</p>
       <ol>
-        <li>Create a project notebook in your own document or repository. Write your answers, decisions, test results, and next action there. <strong>This page does not save your work.</strong></li>
-        <li>Work through the sections in order the first time. Try each question before opening a hint; compare your answer, then revise it in your own words.</li>
-        <li>Copy a prompt into your coding assistant, replace every bracketed item with your own context, and review its response. The prompts are editable templates, not automatic commands.</li>
-        <li>Pause at each checkpoint. If evidence is missing, use the suggested next action rather than marking it complete. You can return to earlier decisions.</li>
+        <li>Create a notebook or project document for your answers, decisions, test results, and next steps. <strong>This workbook does not save responses.</strong></li>
+        <li>Work through the sections in order or return to your next unfinished checkpoint. Try the questions before opening hints.</li>
+        <li>Copy each AI prompt into your coding assistant and replace the bracketed information. Review the response and any diff; prompts are templates, not automatic commands.</li>
+        <li>Allow roughly 60–90 minutes for planning, split as needed. Implementation, testing, user feedback, and store review require additional sessions.</li>
       </ol>
-      <p><strong>Pace:</strong> allow roughly 60–90 minutes for concepts and planning, in shorter sessions if useful. Building and verification take multiple further sessions; your experience and chosen stack determine how long. No deadline is assumed.</p>
-      <div class="note warning"><strong>Safety first:</strong> use only systems you own or are authorized to test, with synthetic data. Keep the lab local by default. Never send secrets, private logs, real request bodies, or other people's information to an AI service.</div>
-    </section>
-
-    <section class="step" id="concepts">
-      <span class="eyebrow">01 · Understand before building</span>
-      <h2>What happens to a web request?</h2>
-      <p>A browser or test client sends an HTTP request to an application. A <strong>reverse proxy</strong> can receive that request first and forward it to the <strong>upstream</strong> application. A <strong>WAF engine</strong>, integrated into that path, evaluates supported request data using a <strong>ruleset</strong>: a collection of conditions and actions.</p>
-      <div class="grid">
-        <article class="card"><h3>Rule match</h3><p>A condition matched. It is an observation, not proof that the request is malicious.</p></article>
-        <article class="card"><h3>Detection-only</h3><p>The policy can report that it would block while allowing the request to continue. Confirm the selected stack's actual behavior.</p></article>
-        <article class="card"><h3>False positive</h3><p>A legitimate request matches a rule. A narrow, reviewed exception may reduce disruption but can also reduce coverage.</p></article>
-      </div>
-      <p>A WAF is one layer, not a guarantee of security. It cannot replace correct application authorization, validation, patching, and other defenses. Inspection varies with the integration and configuration.</p>
-      <h3>Try it before opening the answer</h3>
-      <ol>
-        <li>Draw a request from client to proxy/WAF to upstream. Label the job of each part and name where the rules come from.</li>
-        <li>A rule matches in detection-only mode. What would you need to establish whether the upstream received the request?</li>
-        <li>The upstream is unavailable. Is that automatically a WAF block? Why?</li>
-      </ol>
-      <details>
-        <summary>Check your reasoning</summary>
-        <p>A rule event tells you about inspection, not necessarily delivery. Correlate a unique request ID with reliable upstream receipt records; if the evidence is absent or unreliable, report the outcome as unknown. An upstream failure is an infrastructure outcome, not automatically a policy block. Revisit the <a href="waf-lectures/01-what-is-a-waf.md">WAF introduction</a> if these distinctions are unclear.</p>
-      </details>
-      <div class="note success"><strong>Ready to move on:</strong> explain the three jobs and the difference between a match, a block, and upstream receipt without looking. If not, draw the path again using one example request.</div>
+      <div class="note warning"><strong>Before sharing:</strong> use sample tasks and your own test browser profile. Do not send passwords, account details, private task lists, browsing history, tokens, or payment information to an AI tool or a public repository.</div>
     </section>
 
     <section class="step" id="goal">
-      <span class="eyebrow">02 · Decide what is worth building</span>
-      <h2>Choose a person and a problem</h2>
-      <p>“A WAF dashboard” describes a solution, not why anyone needs it. Begin with a hypothesis about a person and an observable difficulty. Your project should solve a small real workflow while demonstrating your own engineering decisions.</p>
+      <span class="eyebrow">01 · Forethought</span>
+      <h2>Choose a goal you can test</h2>
+      <p>Study Buddy is intended for students who want to organize work and reduce distractions while studying. That is a <strong>problem hypothesis</strong>: confirm it with real users rather than assuming everyone studies the same way.</p>
       <div class="note info">
-        <p><strong>Worked example, not validated research:</strong> A developer testing a small self-hosted application finds rule matches hard to interpret and is unsure whether a legitimate request reached the app.</p>
-        <p><strong>Proposed goal:</strong> In a local usability session, two participants can find a real WAF event and explain whether receipt at the test app is confirmed, blocked, failed, or unknown. Record their actions, time, and confusion.</p>
-        <p>Two participants may reveal usability problems; they cannot establish market demand or prove security effectiveness.</p>
+        <p><strong>Worked example:</strong> “For a student who gets distracted during short study sessions, it is difficult to start one task and stay with it. In a local test, two volunteers will create a task, start a focus session, pause it, and explain what happens to a chosen site.”</p>
+        <p><strong>Evidence:</strong> with their permission, record whether they complete each action, where they hesitate, and what they say. Two people can expose usability problems, not prove broad demand or improved grades.</p>
       </div>
-      <h3>Your turn: write a goal card</h3>
+      <h3>Write your own goal card</h3>
       <ol>
-        <li>In your notebook, complete: “For <em>[specific user]</em>, it is difficult to <em>[task]</em> because <em>[suspected problem]</em>.”</li>
-        <li>Write: “By <em>[my chosen date]</em>, I will test whether <em>[observable result]</em> using <em>[evidence]</em>.” Separate facts from guesses.</li>
-        <li>Choose how to check the need: observe an authorized user doing the task, ask 3–5 potential users what they do now, or document why you cannot yet reach users. Do not treat guesses as interview findings.</li>
+        <li>“My first user is [person]. They want to [task] but struggle with [problem].”</li>
+        <li>“By [my chosen date], I will test whether [observable action or result], using [evidence].”</li>
+        <li>List what you know from your own test, what you heard in the session, and what still needs checking. Ask potential users what they do now before pitching a solution.</li>
       </ol>
       <details>
-        <summary>Hint: make a vague goal measurable</summary>
-        <p>Replace “make security easier” with a specific action: “find a rule event and explain the evidence for the forwarding outcome.” Decide who tries it, in what environment, what you will record, and what would make you revise the idea.</p>
+        <summary>Hint: improve a vague goal</summary>
+        <p>“Make students more productive” is difficult to verify. Replace it with a behavior such as “a tester can start a session, pause it, and describe whether their selected site is blocked.” Choose your own success threshold and what you will do if the test fails.</p>
       </details>
       <details>
-        <summary>AI prompt 1 · Challenge my goal</summary>
-        <pre><code>I am planning a WAF-related portfolio web app. My user is [user], their
-problem is [problem], and the outcome I want to test is [outcome].
-My experience, time, and access to potential users: [constraints].
-
-Challenge the assumptions without writing code. Ask up to five questions,
-offer two small alternative goals, and suggest one safe, observable
-usability test. Separate facts from hypotheses and explain what evidence
-would change the recommendation. Do not invent users or feedback.</code></pre>
+        <summary>AI prompt 1 · Challenge the product goal</summary>
+        <pre><code>I am improving an existing Study Buddy Chrome extension for [user].
+My problem hypothesis is [problem], desired outcome is [outcome], and
+my constraints are [time, experience, access to testers].
+Ask up to five questions, challenge assumptions, and suggest two small
+alternatives and one observable usability test. Separate session claims,
+facts, and hypotheses. Do not invent user feedback or change code.</code></pre>
       </details>
-      <div class="note tip"><strong>Decision checkpoint:</strong> In one sentence, name the person, the problem, and an observable result. If your outcome cannot be observed, narrow it before choosing features.</div>
+      <div class="note success"><strong>Checkpoint:</strong> Explain who the first user is, which action matters, and how you will observe it. If you cannot, narrow the goal before adding features.</div>
     </section>
 
     <section class="step" id="scope">
-      <span class="eyebrow">03 · Define a useful first slice</span>
-      <h2>Turn your goal into a user journey</h2>
-      <p>A <strong>minimum viable product (MVP)</strong> is the smallest coherent experience that tests your goal. It can be limited, but its central behavior must work with a real integration. Mock events can help design the interface if they are clearly labeled; they are not evidence of a working WAF.</p>
-      <h3>Illustrative journey</h3>
+      <span class="eyebrow">02 · Product scope</span>
+      <h2>Decide what belongs in the first release</h2>
+      <p>A <strong>minimum viable product (MVP)</strong> is a small but usable journey, not a feature list that must be completed all at once. Your mentoring session selected a Chrome extension because a regular web page cannot generally block arbitrary sites across the browser.</p>
+      <div class="grid">
+        <article class="card"><h3>Core journey</h3><p>Create a task, start and pause a timer, choose sites for focus mode, finish a task, and find completed work.</p></article>
+        <article class="card"><h3>Motivation &amp; UI</h3><p>Add simple achievements or badges and make secondary sections compact with a menu or tabs. Verify the behavior you actually ship.</p></article>
+        <article class="card"><h3>Later questions</h3><p>Accounts and cross-device progress, AI topic sorting, hosting, and a leaderboard need separate decisions and are not assumed to be built.</p></article>
+      </div>
+      <p>The session identified possible differentiation such as task-specific focus and gentle recovery; these are ideas to investigate, not proof that competing products lack them. Decide what is essential for the first release and what can wait.</p>
+      <h3>Draw the journey</h3>
       <ol>
-        <li>A developer opens your browser UI and sees the health of the local proxy and a fixed test app.</li>
-        <li>They send a synthetic request through a supported proxy and WAF in detection-only mode.</li>
-        <li>They inspect a real, sanitized event and see the rule decision separately from the evidence about forwarding.</li>
-        <li>In a later milestone, they review a narrow exception, compare outcomes, and roll it back.</li>
+        <li>Sketch the main screen when there are no tasks, while a session is running, and after a task is completed.</li>
+        <li>List what the user sees and does at each step. Include empty, paused, finished, and error states.</li>
+        <li>Write what happens if a student needs an urgent break. A focus tool should be user-controlled, not a punishment or a promise to prevent all distractions.</li>
+        <li>Choose how pause affects blocking. For example, pause could also suspend blocking; another design could keep it active. Explain the choice in the UI and test it consistently. The session summary does not settle this behavior.</li>
       </ol>
-      <p><strong>First slice:</strong> browser UI, backend, fixed authorized upstream, real events, health and error states. <strong>Later:</strong> validated configuration changes, comparison and rollback. <strong>Not now:</strong> public hosting, autonomous blocking, threat feeds, or claiming complete protection.</p>
-      <p>In your notebook write the user's steps and the visible result of each. Cross out a feature that does not support your chosen outcome. List a limitation the user will see. An externally useful tool needs an eventual documented path to an authorized user's own test application, with a separate safety review; it need not support arbitrary upstreams in the first spike.</p>
       <details>
-        <summary>AI prompt 2 · Shape my MVP</summary>
-        <pre><code>My approved goal is [goal], and my proposed user journey is [journey].
-I need a local-first browser web app, not only a CLI or a mockup.
-Separate must-have, later, and not-now features with reasons.
-Write 5–7 Given/When/Then criteria for real WAF events, forwarding
-evidence, upstream failure, privacy, and empty/loading/error states.
-Identify the smallest integration experiment and what could invalidate
-this plan. Treat [constraints] as constraints, not verified capabilities.</code></pre>
+        <summary>AI prompt 2 · Turn the journey into a release plan</summary>
+        <pre><code>Our Study Buddy prototype currently has [observed features and limits].
+My user goal and proposed pause/blocking behavior are [decisions].
+Suggest a first-release journey and a must-have / later / not-now list
+covering tasks, completed tasks, timer, user-chosen blocking, achievements,
+and compact navigation. Keep accounts, leaderboard, and AI as future
+options unless evidence justifies them. Write testable acceptance criteria
+and identify choices I still need to make. Do not rewrite the project.</code></pre>
       </details>
-      <div class="note success"><strong>Checkpoint:</strong> Can you describe one complete browser-to-result journey and explain which component supplies the real event? If not, simplify the journey or return to the concepts section.</div>
+      <div class="note tip"><strong>Checkpoint:</strong> Trace one student's journey from adding a task to completing it. Identify one feature you will defer and why.</div>
     </section>
 
     <section class="step" id="architecture">
-      <span class="eyebrow">04 · Design before coding</span>
-      <h2>Draw two connected paths</h2>
-      <p>The <strong>data plane</strong> handles the test request. The <strong>control plane</strong> is your browser UI and backend: it reads health and events and, only later, manages reviewed configuration changes. Your code coordinates established components; it does not need to implement a new WAF engine.</p>
-      <pre><code>DATA:     test client → proxy + WAF → fixed test app
-                           │                 │
-                           └── events    receipt record
-                                  ↓          ↓
-CONTROL:  browser UI ↔ project backend ↔ validated configuration
-                        status, events, and later: compare / rollback</code></pre>
-      <p>This is a candidate, not an integration guarantee. Check whether your chosen proxy connector, engine, and ruleset work together and expose the data you need.</p>
-      <h3>Make an architecture card</h3>
+      <span class="eyebrow">03 · Understand the system</span>
+      <h2>How does a Chrome extension differ from a website?</h2>
+      <p>An extension runs with Chrome-granted capabilities described in a <strong>manifest</strong>. A regular website runs within its own browser security boundary and cannot generally enforce a blocklist across unrelated websites. A hosted web companion could offer tasks and a timer, but focus blocking remains an extension capability unless a different, explicitly designed mechanism is added.</p>
+      <pre><code>Student → extension popup or page → tasks / timer controls
+                   │                         │
+                   ↓                         ↓
+          extension background logic ↔ stored session + tasks
+                   │
+                   ↓
+          Chrome blocking rules for user-chosen sites
+
+Optional later: hosted web app for tasks / timer
+                ≠ automatic browser-wide site blocking</code></pre>
+      <p>This is a candidate model. Your existing prototype may use different files or APIs. Read its manifest and code before adopting changes; do not claim a capability just because the diagram shows it.</p>
+      <h3>Map the parts in your own project</h3>
       <ol>
-        <li>Draw each component and label where it runs: browser, backend, proxy/connector, engine, ruleset, test app, and any event storage.</li>
-        <li>Label arrows with what crosses them: synthetic request, sanitized event, health response, or reviewed configuration. Identify the source of the request ID and the upstream receipt.</li>
-        <li>Mark trust boundaries and failure states. What does the UI show if the WAF event source fails, the upstream fails, or the evidence cannot establish delivery?</li>
-        <li>Compare two compatible options using official documentation, maintenance, licensing, your experience, and ability to test the journey. Record versions and unresolved questions.</li>
+        <li>Find the extension's <code>manifest.json</code>, user interface, background logic, and any storage or rule-management code. Write each actual path in your notebook.</li>
+        <li>Draw how a button press changes timer state and how that state affects blocking. Note which component persists tasks and selected sites.</li>
+        <li>For each permission, write the feature that needs it and what access it grants. Remove unnecessary permissions only after verifying the feature still works. Check Chrome's <a href="https://developer.chrome.com/docs/extensions/develop/concepts/declare-permissions">permission guidance</a>.</li>
+        <li>List unknowns: what happens when the popup closes, Chrome restarts, the device sleeps, an update occurs, or applying rules fails?</li>
       </ol>
-      <div class="note warning"><strong>Local does not mean automatically safe:</strong> bind published host ports to loopback and verify actual container port mappings. Before any management endpoint changes configuration, address untrusted browser origins, CSRF, and Host-header/DNS-rebinding risks. Remote access needs a separate design.</div>
+      <div class="note warning"><strong>Important lifecycle:</strong> an extension service worker can stop when idle. Do not rely on an in-memory countdown or a running popup. Persist the session state, reconcile it when the extension wakes, and use appropriate Chrome alarms as reminders—not as a guarantee of exact delivery time. See <a href="https://developer.chrome.com/docs/extensions/develop/concepts/service-workers/lifecycle">service-worker lifecycle</a> and <a href="https://developer.chrome.com/docs/extensions/reference/api/alarms">alarms</a>.</div>
       <details>
-        <summary>Worked decision record</summary>
-        <p><strong>Choice:</strong> select a documented proxy/engine integration after a local spike. <strong>Alternative:</strong> another integration that supports the same rule format. <strong>Reason:</strong> the chosen option actually produces correlatable events in our test. <strong>Revisit if:</strong> scoped exclusions, safe logging, or reliable receipt evidence cannot be demonstrated. These are selection criteria, not claims about a particular product.</p>
+        <summary>Check your understanding</summary>
+        <p>The manifest declares the extension and its capabilities. The UI presents controls; background logic can respond to extension events; storage holds data that must survive a worker stopping. A web page alone is not the extension's browser-wide blocking mechanism. Confirm which of these parts exist in your code.</p>
       </details>
       <details>
-        <summary>AI prompt 3 · Review my architecture</summary>
-        <pre><code>Review my goal, user journey, constraints, and sketch: [paste them].
-Inspect the existing workspace before proposing dependencies; do not
-modify it yet. Compare two feasible proxy/engine/ruleset combinations.
-Show data and control paths, interfaces, request-ID and upstream-receipt
-evidence, event schema, trust boundaries, health/error states, and
-deployment. Identify official sources and versions I must check for
-compatibility, detection-only, logging, scoped exceptions, and rollback.
-Recommend a small integration spike, state trade-offs and unknowns, and
-do not invent APIs or claim production readiness.</code></pre>
+        <summary>AI prompt 3 · Explain my architecture</summary>
+        <pre><code>Inspect my existing Study Buddy extension and project brief before
+proposing changes. Map the real manifest, UI, background logic, storage,
+timer, and blocking mechanism, with file references. Explain how state
+survives popup closure, service-worker termination, and browser restart,
+or identify what you cannot verify. List permissions with their purpose,
+failure paths, and an alternative architecture. Use current Chrome
+documentation; do not invent APIs, behavior, or missing files.</code></pre>
       </details>
-      <div class="note tip"><strong>Checkpoint:</strong> Explain where each event originates and which component you will build. If the assistant cannot cite an actual supported integration, verify the documentation or try another option before proceeding.</div>
     </section>
 
     <section class="step" id="ai">
-      <span class="eyebrow">05 · Use AI deliberately</span>
-      <h2>Make the assistant a collaborator, not an autopilot</h2>
-      <p>A useful prompt provides <strong>context</strong>, a concrete <strong>task</strong>, <strong>constraints</strong>, and the <strong>output and evidence</strong> you need. “Build a secure WAF dashboard” omits the user, boundary, and evidence. Rewrite it for your own journey before comparing it with the prompt templates here.</p>
+      <span class="eyebrow">04 · Work with AI</span>
+      <h2>Use the assistant without losing ownership</h2>
       <ol>
-        <li><strong>Predict:</strong> write what you expect the next change to do and how you will verify it.</li>
-        <li><strong>Ask:</strong> give the assistant only authorized, non-sensitive context and request one small change or explanation.</li>
-        <li><strong>Inspect:</strong> read the diff, dependency changes, commands, and cited source. Ask what could be wrong and which assumption is unverified.</li>
-        <li><strong>Test and explain:</strong> run the relevant test, record the actual result, and explain the change without AI. Reject or revise suggestions you cannot justify.</li>
+        <li><strong>Predict:</strong> write what should happen when a student clicks pause and how you will test it.</li>
+        <li><strong>Ask:</strong> provide the relevant code and a specific task, constraints, and expected output. Do not share private data or credentials.</li>
+        <li><strong>Inspect:</strong> review the changed files, permissions, dependencies, and commands before accepting them. Request an explanation of unfamiliar code.</li>
+        <li><strong>Verify:</strong> run the relevant tests and try the extension yourself. Identify one possible mistake, one check, and one official source.</li>
+        <li><strong>Explain:</strong> close the assistant and describe why the change works. If you cannot, ask for a smaller explanation and try again.</li>
       </ol>
       <details>
-        <summary>Prompt for a concept you do not understand</summary>
-        <pre><code>Explain [concept] in the context of my project [brief description].
-Give a small synthetic example, distinguish it from [related concept],
-and ask me one question before showing the answer. Point me to official
-documentation to verify the behavior. Do not change files.</code></pre>
+        <summary>AI prompt · Explain before changing</summary>
+        <pre><code>Explain [concept or code] using my Study Buddy project as context.
+Show a small example and ask me a question before giving the answer.
+Identify a limitation and link to current official documentation.
+Do not modify files or assume that the current implementation works.</code></pre>
       </details>
-      <details>
-        <summary>Prompt for reviewing a risky suggestion</summary>
-        <pre><code>Review this proposed change [sanitized diff or description] against
-my goal and local-only boundaries. Identify one possible mistake, one
-test that could reveal it, and one primary source to check. Explain the
-trade-off and what remains unknown. Do not apply changes yet.</code></pre>
-      </details>
-      <p><strong>Self-check:</strong> What is one place the latest answer could be wrong, what will you test, and which primary source will you consult? Write all three before accepting it.</p>
     </section>
 
     <section class="step" id="build">
-      <span class="eyebrow">06 · Build in small verified milestones</span>
-      <h2>From plan to working web app</h2>
-      <p>Choose your next unfinished milestone. Replace brackets in its prompt and copy it manually into your assistant. Carry forward your decisions and actual results; do not run the whole kit blindly. For each stage write: expected behavior, actual observation, evidence, remaining uncertainty, and next action.</p>
-      <div class="note warning"><strong>Boundary for every stage:</strong> use authorized local test systems and synthetic requests; bind management and published proxy ports to host loopback by default. Do not put request bodies, cookies, authorization headers, query strings, full URLs, or matched values into retained logs or reports. Detection-only is the default until you deliberately test local blocking.</div>
+      <span class="eyebrow">05 · Performance</span>
+      <h2>Improve one verified slice at a time</h2>
+      <p>Use the prompts in order when their prerequisites are ready. Replace brackets with your decisions and actual results. After each slice, record the expected behavior, observed result, evidence, and next action.</p>
 
-      <h3>1. Inspect and plan</h3>
-      <p><strong>Do:</strong> inspect your workspace and existing tests before adding tools. Choose a first milestone that removes the riskiest uncertainty. <strong>Evidence:</strong> an ordered backlog and a command or observation for each milestone.</p>
+      <h3>1. Inventory and reproduce the prototype</h3>
+      <p><strong>Do:</strong> locate the existing extension and brief. Load the unpacked extension from <code>chrome://extensions</code> in a test profile, follow its current instructions, and repeat the session's YouTube check on a site you choose. Do not assume the mentoring result proves every feature.</p>
       <details>
-        <summary>AI prompt 4 · Inventory and backlog</summary>
-        <pre><code>Our approved goal, journey, architecture, and boundaries are [context].
-Inspect this workspace, tests, frameworks, and dependency manifests.
-Report what can be reused, what is missing, and conflicting assumptions.
-Do not modify files yet. Propose 5–8 ordered milestones with prerequisites,
-visible results, test commands, and a rough effort range. Mark unverified
-versions and commands. Identify the first integration spike and wait for
-my approval before adding dependencies or generating code.</code></pre>
+        <summary>AI prompt 4 · Inspect and plan</summary>
+        <pre><code>Inspect my existing Study Buddy project and brief at [path]. Do not
+modify files. Identify the manifest version, entry points, permissions,
+features, tests, and setup steps with file references. Compare them with
+[my observations and session goals]. Propose small ordered milestones,
+acceptance checks, and unknowns. Mark unverified claims and wait for my
+approval before changing code or dependencies.</code></pre>
       </details>
-      <p><strong>If stuck:</strong> ask which unknown could make the whole design impossible, then investigate that one first.</p>
+      <p><strong>Evidence:</strong> actual paths, Chrome version, reproduction steps, and what worked or failed. <strong>If stuck:</strong> confirm you selected the folder containing the manifest and check the extension's error display.</p>
 
-      <h3>2. Prove the real integration</h3>
-      <p><strong>Do:</strong> run an authorized sample app behind your chosen proxy and WAF. Verify detection-only behavior before building a polished dashboard. <strong>Evidence:</strong> real events plus matching upstream receipt records, not invented output.</p>
+      <h3>2. Make task management dependable</h3>
+      <p><strong>Do:</strong> confirm a user can add a task, see it, mark it complete, and find it in completed tasks. Decide how editing, deletion, empty input, and persistence should work; do not silently discard existing tasks.</p>
       <details>
-        <summary>AI prompt 5 · Integration spike</summary>
-        <pre><code>Implement only the approved local spike for [chosen stack]. Verify
-compatibility using official documentation and tested, pinned versions.
-Show an authorized local sample app receiving traffic through the proxy
-and WAF in detection-only mode, using a harmless lab-specific test rule
-or case. Bind published host ports to loopback and keep the upstream fixed.
-Document which HTTP data is and is not inspected.
-
-Verify a normal request, a rule match still forwarded, correlated upstream
-receipt, and an unavailable upstream. Report exact commands, observations,
-limitations, and unsupported capabilities. Never fabricate evidence; stop
-if the stack cannot safely produce the required events.</code></pre>
+        <summary>AI prompt 5 · Tasks and completed work</summary>
+        <pre><code>Using the existing Study Buddy code, implement or fix only [task
+workflow], following my decisions [details]. Preserve existing data;
+handle invalid input, empty states, storage errors, and completion without
+silently losing tasks. Add focused tests for adding, completing, reopening,
+and persistence as supported by this project. Run the relevant checks,
+show the diff, and explain any migration or limitation.</code></pre>
       </details>
-      <p><strong>If stuck:</strong> isolate one boundary at a time: does the sample app respond directly, does the proxy reach it, and does the WAF emit a sanitized event? If a capability is unsupported, revise the design rather than pretending it works.</p>
+      <p><strong>Checkpoint:</strong> after reopening the extension, can you locate both an unfinished and a completed sample task? If not, inspect storage and errors before adding rewards.</p>
 
-      <h3>3. Build the browser and backend foundation</h3>
-      <p><strong>Do:</strong> expose useful status in a browser. <strong>Evidence:</strong> a user can distinguish healthy services from an unavailable upstream, and management requests from untrusted origins are rejected.</p>
+      <h3>3. Make the timer survive interruptions</h3>
+      <p><strong>Do:</strong> define <em>idle, running, paused, finished, and stopped</em>. While running, store a deadline; while paused, store the remaining duration. When resuming, calculate a new deadline. Decide whether time should elapse while the device sleeps and state this clearly.</p>
+      <div class="note info"><strong>Worked example:</strong> Start a five-minute session. After two minutes, pause: approximately three minutes remain. Wait one minute; the paused value stays the same. Resume and calculate a new deadline from that remaining time. Real observations depend on timing and the chosen sleep behavior.</div>
       <details>
-        <summary>AI prompt 6 · Health and management boundaries</summary>
-        <pre><code>Using [approved stack and observed spike results], implement the smallest
-browser UI and backend reporting proxy, WAF, and upstream health. Reuse
-existing conventions. Bind management to loopback, validate allowed Host
-and Origin values, and protect state-changing endpoints against CSRF.
-Do not add remote administration. Show accessible loading, healthy,
-unavailable, and error states. Add focused tests for status, upstream
-failure, and rejected untrusted management requests; run them and report
-the results and remaining limitations.</code></pre>
+        <summary>AI prompt 6 · Timer and pause</summary>
+        <pre><code>Review the existing timer before changing it. My state transitions,
+pause/blocking choice, and sleep/restart behavior are [decisions].
+Implement a persistent timer using an appropriate deadline and paused
+remaining time; do not depend on a continuously open popup or worker.
+Use Chrome alarms as wake-up aids and reconcile state on relevant events;
+surface failures and document any timing limitation. Test start, pause,
+resume, stop, completion, reopening, worker termination, sleep/wake, and
+browser restart. Prevent duplicate completion or reward events. Run the
+appropriate tests and report what was actually observed.</code></pre>
       </details>
-      <p><strong>If stuck:</strong> decide which service produces each health signal. A process being alive does not necessarily mean requests can pass through the complete path.</p>
+      <p><strong>Checkpoint:</strong> reproduce the worked example with a short session, then close and reopen the popup. Record actual behavior rather than assuming alarms fire precisely.</p>
 
-      <h3>4. Show real, privacy-safe decisions</h3>
-      <p><strong>Do:</strong> connect the verified event source to a readable event list and detail view. <strong>Evidence:</strong> a real event, a clear inspection decision, and separately supported forwarding evidence or “unknown.”</p>
+      <h3>4. Make focus mode clear and reversible</h3>
+      <p><strong>Do:</strong> let the student add and remove site domains, understand the active state, and stop focus mode. Inspect the existing blocking mechanism. Chrome's <a href="https://developer.chrome.com/docs/extensions/reference/api/declarativeNetRequest">declarative request rules</a> are one possible Manifest V3 approach; verify the rules and permission needs for your exact implementation.</p>
       <details>
-        <summary>AI prompt 7 · Event pipeline and UI</summary>
-        <pre><code>Build the next slice for [verified event source]. Define a validated
-event with request ID, timestamp, policy version, rule ID when available,
-inspection decision, and forwarding outcome with evidence or unknown.
-Map real engine data; label sample data. Do not retain request bodies,
-cookies, authorization headers, query strings, full URLs, or matched values.
-Show an accessible event list and details, with empty, loading, stale-source,
-and error states. Test normal, would-block, unknown-forwarding, and upstream
-failure cases. Check synthetic sensitive markers across application, proxy,
-and WAF logs. Run tests and distinguish observed from inferred outcomes.</code></pre>
+        <summary>AI prompt 7 · User-controlled blocking</summary>
+        <pre><code>Inspect the current blocking implementation and permissions. Implement
+or fix [selected domains and lifecycle] while preserving my chosen pause
+behavior [decision]. Validate domains, avoid accidental matches, and show
+clear status and errors. Apply and remove only Study Buddy's own rules.
+Test a chosen domain and subdomain, an unrelated look-alike, an unlisted
+site, list edits during focus, pause/resume, stop, expiry, and restart.
+Reconcile persisted timer state and installed rules on wake/startup;
+report failures and any delay or browser limitations rather than claiming
+instant or universal blocking. Request only necessary permissions.</code></pre>
       </details>
-      <p><strong>If stuck:</strong> sketch a single event and label the source of every field. If no source proves a field, display “unknown”; do not derive delivery from a rule match alone.</p>
+      <p><strong>Checkpoint:</strong> use a test site you control or have permission to access. Record which URLs and browser conditions were tested. Rules may not affect already loaded pages or requests that do not reach the network stack; other browsers and devices are outside this extension's control.</p>
 
-      <h3>5. Add a reviewed tuning workflow</h3>
-      <p><strong>Do:</strong> only if the spike established support, implement one narrowly scoped rule-and-route exception with review, validation, and rollback. <strong>Evidence:</strong> before/after results, unaffected controls, and a restored prior version.</p>
+      <h3>5. Add encouraging achievements</h3>
+      <p><strong>Do:</strong> define one simple badge tied to a real event, such as the first completed focus session. Decide whether a completed task and a completed timer are different achievements. Avoid shame, forced streaks, or claiming the badge measures learning.</p>
       <details>
-        <summary>AI prompt 8 · Compare, apply, and undo</summary>
-        <pre><code>For [verified connector and ruleset], implement one supported
-route-and-rule-scoped exception. Show the exact change for user review;
-validate before activation, keep the last known-good version, and provide
-explicit rollback. Do not disable broad rule categories or silently continue
-after a failed apply. Compare identical synthetic cases before and after.
-Test the target case, at least three unrelated rule-matching cases, rollback,
-and invalid configuration leaving the prior version active. Stop and report
-unsupported requirements instead of simulating success.</code></pre>
+        <summary>AI prompt 8 · A small reward</summary>
+        <pre><code>Implement one achievement for [precise event] in the existing project.
+Explain when it is awarded, stored, displayed, and retained. Make the
+message encouraging and accessible, not punitive. Test first award,
+repeat events, restart, and duplicate completion so the badge is not
+awarded incorrectly. Do not introduce accounts or a leaderboard.</code></pre>
       </details>
-      <p><strong>If stuck:</strong> show a read-only proposed change first. If safe scoped changes or rollback cannot be verified, defer this feature and explain why.</p>
+      <p><strong>Checkpoint:</strong> trigger the event once, reopen the extension, and explain why the badge appears. If it appears twice or after a canceled session, investigate the state transition.</p>
 
-      <h3>6. Test opt-in local blocking</h3>
-      <p><strong>Do:</strong> keep detection-only as default; explicitly enable blocking only in your authorized lab. <strong>Evidence:</strong> correlated request IDs, reliable receipt records, and distinct UI states for policy and infrastructure outcomes.</p>
+      <h3>6. Make the interface compact</h3>
+      <p><strong>Do:</strong> sketch a compact main view and a menu or tabs for completed tasks and achievements. Keep the task, timer, and focus status easy to find. Choose the simplest navigation that suits the current interface.</p>
       <details>
-        <summary>AI prompt 9 · Blocking and failure tests</summary>
-        <pre><code>Extend [working local stack] with explicit, reversible local-only blocking;
-keep detection-only as the default. Add integration tests for ordinary
-forwarding, detection-only match with upstream receipt, opt-in block with
-no upstream receipt, invalid config, upstream failure, and the chosen
-WAF/proxy failure behavior. Use unique synthetic request IDs and reliable
-upstream receipt records; do not infer non-delivery from a status code.
-Check host loopback bindings and sensitive-marker absence in every
-component's logs. Run the smallest relevant suite and report failures.</code></pre>
+        <summary>AI prompt 9 · Improve the interface</summary>
+        <pre><code>Review my current Study Buddy UI and propose a compact layout that
+keeps tasks and timer prominent while making completed tasks and
+achievements discoverable. Explain the navigation choice before coding.
+Implement the approved option using accessible semantic controls, visible
+keyboard focus, clear labels and states, and a layout that fits the popup.
+Test keyboard operation, narrow sizes, empty states, long task names, and
+the current timer status. Preserve existing behavior and report results.</code></pre>
       </details>
-      <p><strong>If stuck:</strong> verify that the receipt recorder itself works before interpreting an absent ID. Decide and document fail-open versus fail-closed separately; detection-only does not settle it.</p>
+      <p><strong>Checkpoint:</strong> can a new user find achievements and return to the timer using only the keyboard? If not, simplify or relabel the navigation.</p>
 
-      <h3>7. Package and explain</h3>
-      <p><strong>Do:</strong> document what you actually built and how another person can reproduce it. <strong>Evidence:</strong> a fresh local walkthrough, recorded test results, limitations, and a clear separation between your work and reused components.</p>
+      <h3>7. Test with another person and update the brief</h3>
+      <p><strong>Do:</strong> invite EdEra or another willing tester to use a safe test build. Explain that an unpacked extension should be installed only from a trusted source; ask them to use sample tasks. Do not assume their feedback has already happened.</p>
       <details>
-        <summary>AI prompt 10 · Portfolio review</summary>
-        <pre><code>Review the implemented project and actual test results, not just plans.
-Help me write a README with the problem, web-app journey, architecture,
-verified dependencies and versions, local setup, tests, security boundaries,
-limitations, and troubleshooting. Draft a demo and a decision log that
-distinguishes my work from the reused engine and rules. Identify unsupported
-claims and missing evidence. Do not invent benchmarks or user feedback,
-claim perfect protection, or call the project production-ready. List
-questions I should be able to answer in an interview.</code></pre>
+        <summary>AI prompt 10 · Turn feedback into decisions</summary>
+        <pre><code>Based only on my sanitized observations [notes] and current project
+brief [content], help me group feedback into usability issues, bugs,
+questions, and ideas. For each issue, suggest a small reproducible test
+and a possible next action. Update the brief only after I approve the
+changes. Do not invent quotes, users, results, or feature claims.</code></pre>
       </details>
-      <p><strong>If stuck:</strong> have another person follow your setup without you operating their keyboard. Record the first point of confusion and improve that instruction.</p>
+      <p><strong>Checkpoint:</strong> document one thing the tester could do, one point of confusion, and one change or reason not to change. If no tester is available yet, record that as pending.</p>
     </section>
 
-    <section class="step" id="evidence">
-      <span class="eyebrow">07 · Check the evidence</span>
-      <h2>What would convince you it works?</h2>
-      <p>Define supported request types and environment first. These are target checks, not claims that a project already passes them.</p>
+    <section class="step" id="testing">
+      <span class="eyebrow">06 · Test what matters</span>
+      <h2>Acceptance checks for a real first release</h2>
+      <p>These are targets for your project, not claims that the prototype already passes. Record the version, steps, expected result, actual result, and evidence for each. Repeat after relevant changes.</p>
       <ol>
-        <li><strong>Ordinary request:</strong> the upstream records its unique ID and the UI presents the available forwarding evidence.</li>
-        <li><strong>Detection-only match:</strong> the UI reports “would block,” and the upstream records the same ID. A rule event alone is not receipt evidence.</li>
-        <li><strong>Opt-in local block:</strong> the UI reports the policy block and reliable upstream records show no receipt for the ID. Verify the recorder and observation window first.</li>
-        <li><strong>Failure:</strong> an unavailable upstream and an unavailable event source are reported separately; neither is silently presented as a successful request or a WAF block.</li>
-        <li><strong>Exception and rollback:</strong> the target outcome changes, at least three unrelated matching cases retain their outcomes, and rollback restores the old outcome. Invalid configuration leaves the prior version active.</li>
-        <li><strong>Privacy:</strong> plant synthetic markers in sensitive fields and inspect the app, proxy, WAF logs, and exported reports for leakage. Include failure/error paths in your checks.</li>
+        <li><strong>Tasks:</strong> add a sample task, complete it, and reopen the extension. The unfinished and completed lists show the expected items without losing existing data.</li>
+        <li><strong>Timer:</strong> start, pause, wait, resume, stop, and finish. The paused time does not keep counting down; a finished session is recorded once.</li>
+        <li><strong>Focus:</strong> a selected site is handled according to the active state; an unrelated site remains available. Verify the chosen pause policy, changed lists, stop, and expiry.</li>
+        <li><strong>Lifecycle:</strong> close the popup, terminate the worker using Chrome's inspection tools, restart Chrome, and test sleep/wake. Record actual delays and how the extension reconciles timer and rules. Avoid promising exact wake-up timing.</li>
+        <li><strong>Failure and recovery:</strong> handle invalid domains, denied permissions, storage or rule-update errors, and a user stopping a session. Do not display “blocked” when applying rules failed or silently leave unintended stale rules.</li>
+        <li><strong>Usability and privacy:</strong> use keyboard-only navigation, check long task names and empty states, and inspect what data is stored or sent. Use synthetic data for screenshots and tests.</li>
       </ol>
       <details>
-        <summary>Worked example: what can I conclude?</summary>
-        <p><strong>Illustrative observations:</strong> request ID A appears in a detection-only rule event and in reliable upstream receipts; request ID B appears in a rule event but the receipt source is unavailable. For A, say “matched; upstream receipt confirmed.” For B, say “matched; forwarding unknown.” Neither event proves malicious intent. These are examples, not measured results.</p>
+        <summary>AI prompt 11 · Review my test evidence</summary>
+        <pre><code>Review these actual Study Buddy test results [sanitized results].
+Compare them with my acceptance criteria [criteria]. Identify failures,
+missing evidence, and one small next test per gap. Distinguish automated
+checks from manual browser observations; do not mark untested cases as
+passed or fabricate execution output.</code></pre>
       </details>
-      <p>For broader regression, the research suggests a corpus of 20 ordinary cases; choose and document your own. A small synthetic corpus cannot establish real-world detection accuracy. For performance claims, measure a no-WAF baseline and report environment, workload, p50/p95, and errors; never invent numbers.</p>
     </section>
 
-    <section class="step" id="stuck">
-      <span class="eyebrow">08 · Learn through obstacles</span>
-      <h2>A practical recovery routine</h2>
+    <section class="step" id="publish">
+      <span class="eyebrow">07 · Next milestone</span>
+      <h2>Prepare for the Chrome Web Store</h2>
+      <p>The session set a goal of publishing before the next meeting. Treat that as a target, not a guarantee: allow time for testing, registration, and review. Verify current requirements in the official <a href="https://developer.chrome.com/docs/webstore/publish/">publishing guide</a>.</p>
       <ol>
-        <li><strong>Stop safely:</strong> if a command, exposure, or configuration is unclear, do not execute it. Preserve the last known-good configuration.</li>
-        <li><strong>Describe the gap:</strong> “I expected [result], observed [result], and checked [evidence].” Redact secrets and private data first.</li>
-        <li><strong>Reduce the problem:</strong> test one boundary or assumption at a time, consult the specific version's official documentation, and record what you tried.</li>
-        <li><strong>Seek help:</strong> ask the assistant or a knowledgeable person for one diagnostic step and why it is safe. If blocked by authorization, unsupported behavior, or possible exposure, stop and get appropriate help instead of bypassing it.</li>
+        <li><strong>Register:</strong> check the <a href="https://developer.chrome.com/docs/webstore/register/">developer registration requirements</a>, availability, and current one-time fee. The account holder completes identity, payment, and any age-related requirements; ask a responsible adult or mentor for help if needed. Never share credentials or payment details with an assistant.</li>
+        <li><strong>Audit the package:</strong> confirm Manifest V3, referenced files and real icons, current version, permissions, and bundled code. Build a ZIP with <code>manifest.json</code> at its root and all runtime files included; exclude secrets, repository metadata, and unnecessary development files. Inspect it, extract it to a clean folder, and load that folder unpacked in a separate test profile.</li>
+        <li><strong>Prepare the listing:</strong> write a specific description of what actually works, how focus mode behaves, and how to get support. Prepare an extension icon and honest screenshots of the real UI. Chrome currently documents a 128 × 128 icon and at least one 1280 × 800 or 640 × 400 screenshot; recheck the <a href="https://developer.chrome.com/docs/webstore/images/">image requirements</a> before submission.</li>
+        <li><strong>Explain data use:</strong> inspect actual storage, network calls, analytics, and permissions. Tasks and selected domains may be sensitive; explain what is stored, where it goes, how it is used, and how to delete it. Supply an accessible privacy policy when required, and ensure the <a href="https://developer.chrome.com/docs/webstore/cws-dashboard-privacy/">dashboard disclosures</a> match the implementation. Do not claim “no data collected” without checking.</li>
+        <li><strong>Submit and follow up:</strong> upload the ZIP, complete the listing and privacy fields, review everything, and submit through the developer dashboard. Record whether it is draft, submitted, in review, rejected, or published. If rejected, read the reason, fix it, test again, and resubmit.</li>
+      </ol>
+      <div class="note tip"><strong>Icons and screenshots:</strong> an AI-generated icon is an option, not a requirement. Check permission to use assets and avoid copying another product's branding. Screenshots should show the actual version, not an imaginary design.</div>
+      <details>
+        <summary>AI prompt 12 · Prepare the release, without publishing</summary>
+        <pre><code>Inspect the actual Study Buddy manifest, code, assets, and data flows.
+Prepare a Chrome Web Store readiness checklist and draft listing based
+only on implemented behavior. Explain each permission, storage and
+network use, policy/disclosure questions, missing assets, and a safe ZIP
+content list. Check current official store requirements and cite sources.
+Give steps to verify the package and identify blockers. Do not claim the
+extension has been approved or submit, register, pay, or publish for me.</code></pre>
+      </details>
+      <p><strong>Checkpoint:</strong> you have a verified ZIP, accurate listing and disclosures, required assets, and a record of what still needs a decision. A submitted listing is not the same as a published one.</p>
+    </section>
+
+    <section class="step" id="future">
+      <span class="eyebrow">08 · Investigate, do not assume</span>
+      <h2>Should Study Buddy also be a web app?</h2>
+      <p>A web version could make the task manager and timer easier to try without installing an extension. It does <strong>not</strong> automatically inherit Chrome extension permissions or block unrelated websites. A connected extension, accounts, and synchronization would require additional design, consent, security, and testing.</p>
+      <h3>Compare options in your notebook</h3>
+      <ol>
+        <li><strong>Extension only:</strong> simplest initial release and browser focus features, but users must install it and behavior is limited to supported browsers.</li>
+        <li><strong>Static web companion:</strong> host a basic site for tasks and timer; check whether its data stays in that browser and explain that it cannot perform extension blocking by itself.</li>
+        <li><strong>Web app with backend:</strong> potentially supports accounts and cross-device data, but introduces authentication, storage, security, privacy, maintenance, and possible costs. This is future scope, not a requirement for the first release.</li>
+      </ol>
+      <p>Research at least two current hosting options for the version you actually want. Compare free-tier limits, cost after limits, deployment steps, custom domains, privacy, and whether a backend is needed. Record source URLs, dates, and unknowns; do not publish personal data while experimenting.</p>
+      <details>
+        <summary>AI prompt 13 · Research the web companion</summary>
+        <pre><code>Help me compare hosting for a Study Buddy web companion. My intended
+features are [features], expected usage is [assumptions], and I need
+[static site or backend, if known]. Compare at least two current options
+using official pricing and documentation, with links and access dates.
+Show free-tier constraints, likely costs, deployment and privacy trade-offs,
+and questions to verify. Explain that a standalone web page cannot generally
+block other sites across the browser. Do not deploy or create accounts.</code></pre>
+      </details>
+      <p><strong>Checkpoint:</strong> bring a short recommendation and sources to the next meeting. Keep the leaderboard, AI topic sorting, and accounts as hypotheses until user needs, risks, and effort justify them.</p>
+    </section>
+
+    <section class="step" id="github">
+      <span class="eyebrow">09 · Share responsibly</span>
+      <h2>Put the project and brief on GitHub</h2>
+      <ol>
+        <li>Review the intended repository and changes. Include the extension source, project brief, setup instructions, a clear explanation of your contribution, and test results you actually observed.</li>
+        <li>Before staging, inspect files for credentials, tokens, private task data, personal details, and accidentally included generated files. Use sample data and check asset licenses.</li>
+        <li>Review the diff, commit the intended files, and push only to the repository and branch you mean to use. Confirm the remote contains the commit and the README describes how to load the extension.</li>
       </ol>
       <details>
-        <summary>AI prompt · Help me diagnose, not guess</summary>
-        <pre><code>I am working locally on [milestone]. I expected [result], observed
-[sanitized result], and already tried [steps]. My versions are [versions].
-Suggest the smallest safe diagnostic step, what each possible observation
-would mean, and the official documentation to check. Ask for missing
-information rather than inventing it. Do not change files or weaken
-security boundaries without my review.</code></pre>
+        <summary>AI prompt 14 · Review the repository</summary>
+        <pre><code>Inspect my Study Buddy project and Git status. Identify source files,
+the project brief, setup instructions, untracked work, and possible
+secrets or private sample data. Recommend what to include or exclude,
+and draft a README describing the real features, local installation,
+tests, limitations, and my use of AI. Show the planned diff and commands;
+do not commit or push until I explicitly approve the destination and files.</code></pre>
       </details>
-      <p><strong>When time is short:</strong> finish and document the smallest verified vertical slice rather than adding untested features. Record the deferred work and the reason.</p>
+      <p><strong>Checkpoint:</strong> another person can find the source and brief, understand how to test the version, and see what remains unfinished. GitHub publication does not publish an extension to the Chrome Web Store.</p>
     </section>
 
     <section class="step" id="review">
-      <span class="eyebrow">09 · Reflect, adapt, and present</span>
-      <h2>Turn your work into a portfolio story</h2>
-      <p>In your notebook rate each item <strong>done, partly done, or not yet</strong>, and link to actual evidence: user problem and goal; architecture and alternatives; real end-to-end event; failure and privacy checks; reproducible setup; honest limitations. A “not yet” is a next action, not a judgment of your ability.</p>
-      <h3>Review your learning strategy</h3>
+      <span class="eyebrow">10 · Reflect and adapt</span>
+      <h2>Prepare for your next mentoring meeting</h2>
+      <p>Rate each item <strong>done, partly done, or not yet</strong> and link to evidence: repeatable local prototype; task and timer tests; focus-mode behavior; badge and compact UI; tester feedback; extension ZIP and store status; hosting comparison; GitHub source and brief. “Not yet” identifies the next task, not your ability.</p>
       <ol>
-        <li>Which milestone moved forward? What evidence supports that judgment?</li>
-        <li>Where did your approach fail or consume too much time? Name a strategy to change, such as testing one boundary earlier or checking documentation before coding.</li>
-        <li>Which AI suggestion did you question, what source or test did you use, and what decision did you make?</li>
-        <li>What is the next 20–30 minute task, and what result would make you stop or reconsider?</li>
+        <li>Which result are you most confident in, and what did you actually observe?</li>
+        <li>Which strategy slowed you down? What will you change—for example, testing pause behavior before changing the interface?</li>
+        <li>Which AI suggestion did you verify or reject? Name the code, test, or official source you used.</li>
+        <li>What is your next 20–30 minute task, and when will you seek help?</li>
       </ol>
-      <p><strong>Fade the scaffolds:</strong> at first use the full prompts and checkpoints; once you can independently plan and explain a completed slice, write your own prompt and checkpoint for the next one. Return to the templates whenever you need them.</p>
-      <h3>Practice a two-minute explanation</h3>
-      <p>Describe the user and problem, trace one request, explain what you built versus reused, demonstrate one observed result and one failure, and state a limitation. Credit AI assistance honestly. Never claim perfect detection, production readiness, user demand, or performance without evidence.</p>
+      <p><strong>Gradually work more independently:</strong> use the full templates for your first slice. Once you can plan, test, and explain a completed slice, write your own prompt and checkpoint for the next one. Return to these supports whenever you need them.</p>
       <details>
-        <summary>Optional: invite a mentor or peer</summary>
-        <p>Ask them to listen to your goal, try the documented local journey, and ask which evidence supports a result. Have them prompt you to diagnose a specific gap rather than make the decisions for you. If no one is available, record your own explanation and compare it with your evidence.</p>
+        <summary>Stuck? Try this recovery prompt</summary>
+        <pre><code>I expected [result] in Study Buddy, observed [sanitized result], and
+tried [steps]. My Chrome and extension versions are [versions]. Suggest
+one safe diagnostic step, what the possible results mean, and the official
+documentation to check. Ask for missing information; do not invent results
+or modify code without my review.</code></pre>
       </details>
+      <p><strong>Two-minute portfolio story:</strong> explain the student problem, show a task and focus session, describe your extension architecture, demonstrate one test and limitation, and distinguish your decisions and work from AI assistance. Do not claim learning improvements or store approval without evidence.</p>
     </section>
 
     <section class="panel">
       <span class="eyebrow">Copy into your notebook</span>
       <h2>My reusable session card</h2>
-      <pre><code>Today I will: [one WAF-project task and observable result]
-Before I start, I know: [relevant fact or earlier result]
+      <pre><code>Today I will: [one Study Buddy task and observable result]
+Before I start, I know: [fact or earlier observation]
 My approach and time limit: [strategy; time]
 I will check progress by: [specific milestone and evidence]
 If I get stuck: [safe diagnostic or person/source to consult]
@@ -458,7 +471,7 @@ Next smallest task: [task]</code></pre>
     </section>
 
     <footer class="footer">
-      <p>Return to the <a href="index.html">lesson index</a>.</p>
+      <p>Return to the <a href="index.html">lesson index</a>. Keep your notebook separately; this workbook does not persist responses. Check current Chrome documentation before publishing.</p>
     </footer>
   </main>
 </body>
