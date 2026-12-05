@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="A practical lesson on testing, packaging, and sharing the StudyBuddy browser extension." />
+  <title>Lesson 13: Publish StudyBuddy | Mentorship</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17223b;
+      --soft: #4b5670;
+      --paper: #f3f1e7;
+      --rule: #d8d1bc;
+      --amber: #70480e;
+      --shadow: 0 1px 2px rgb(23 34 59 / 6%), 0 6px 20px rgb(23 34 59 / 7%);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; color: var(--ink); background: var(--paper);
+      background-image: radial-gradient(circle at 1px 1px, rgb(23 34 59 / 5%) 1px, transparent 0);
+      background-size: 22px 22px; font: 1.03rem/1.7 system-ui, sans-serif;
+    }
+    h1, h2, h3 { margin: 0; font-family: Georgia, serif; line-height: 1.2; }
+    p { margin: 0 0 1rem; }
+    a { color: var(--amber); text-underline-offset: .18em; }
+    a:hover { text-decoration-thickness: 2px; }
+    :focus-visible { outline: 3px solid #9a5d00; outline-offset: 3px; }
+    code { font-family: Consolas, monospace; overflow-wrap: anywhere; }
+    :not(pre) > code { background: #eae6d9; padding: .1em .3em; border-radius: 4px; }
+    .skip { position: absolute; top: .5rem; left: .5rem; z-index: 1; background: white; padding: .5rem; transform: translateY(-200%); }
+    .skip:focus { transform: none; }
+    .topnav {
+      display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; align-items: center;
+      padding: .8rem max(1rem, calc((100% - 1040px) / 2));
+      border-bottom: 1px solid var(--rule); background: var(--paper);
+    }
+    .brand { color: var(--ink); font: italic 600 1.1rem Georgia, serif; }
+    .topnav nav { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin-left: auto; font-size: .88rem; font-weight: 700; }
+    .wrap { max-width: 920px; margin: auto; padding: 0 1.25rem 5rem; }
+    .hero { text-align: center; padding: 3rem 0 1.5rem; }
+    .stamp {
+      width: 110px; height: 110px; margin: 0 auto 1.5rem; border: 2px dashed #b8791c;
+      border-radius: 50%; display: grid; place-items: center; transform: rotate(-5deg);
+      color: var(--amber); font: 600 .72rem/1.4 Consolas, monospace;
+    }
+    .hero h1 { font-size: clamp(2.4rem, 1.3rem + 4vw, 3.8rem); font-style: italic; font-weight: 500; }
+    .hero p { max-width: 690px; margin: .9rem auto; color: var(--soft); font-size: 1.1rem; }
+    .eyebrow { display: block; color: var(--amber); font: 600 .75rem/1.4 Consolas, monospace; text-transform: uppercase; margin-bottom: .45rem; }
+    .panel, .card, details { background: white; border: 1px solid var(--rule); border-radius: 12px; box-shadow: var(--shadow); }
+    .panel { padding: clamp(1.2rem, 4vw, 2rem); margin: 1.5rem 0; }
+    .panel h2 { font-size: 1.5rem; margin-bottom: .7rem; }
+    .step { margin: 3.4rem 0; }
+    .step > h2 { font-size: clamp(1.7rem, 1.25rem + 1.5vw, 2.2rem); margin-bottom: .6rem; }
+    .step h3, .panel h3 { font-size: 1.25rem; margin: 1.5rem 0 .5rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: .8rem; }
+    .card { padding: 1rem 1.1rem; }
+    .card h3 { margin: 0 0 .4rem; font-size: 1.1rem; }
+    .card p { font-size: .95rem; }
+    .note { border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.15rem; margin: 1.2rem 0; }
+    .info { background: #eef1f7; border-color: #c9d2e6; }
+    .tip { background: #f1e1be; border-color: #e2c98a; }
+    .warning { background: #f5e1dc; border-color: #e3b6ac; }
+    .success { background: #e1eee6; border-color: #b9d8c5; }
+    .note > :last-child, .card > :last-child { margin-bottom: 0; }
+    details { margin: 1rem 0; padding: .9rem 1rem; }
+    summary { cursor: pointer; font-weight: 700; }
+    pre {
+      margin: .8rem 0; padding: 1rem; border-radius: 8px; background: #1e2735;
+      color: #f5f7fb; white-space: pre-wrap; overflow-wrap: anywhere; font: .9rem/1.6 Consolas, monospace;
+    }
+    li + li { margin-top: .35rem; }
+    .footer { padding-top: 1rem; border-top: 1px solid var(--rule); color: var(--soft); }
+    @media (max-width: 600px) {
+      .topnav nav { margin-left: 0; }
+      .hero { padding-top: 2rem; }
+      .wrap { padding-inline: 1rem; }
+    }
+    @media print {
+      .topnav, .skip { display: none; }
+      body { background: white; }
+      .wrap { max-width: none; padding: 0; }
+      .panel, .card { break-inside: avoid; }
+      pre { color: black; background: #eee; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#lesson">Skip to lesson</a>
+  <header class="topnav">
+    <a class="brand" href="index.html">Mentorship</a>
+    <nav aria-label="Lesson sections">
+      <a href="#start">Start</a>
+      <a href="#scope">Inspect</a>
+      <a href="#blocking">Blocking</a>
+      <a href="#ui">Interface</a>
+      <a href="#release">Package</a>
+      <a href="#pages">Landing page</a>
+      <a href="#review">Reflect</a>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <header class="hero">
+      <div class="stamp">LESSON 13<br />PUBLISH &amp; LEARN</div>
+      <h1 id="lesson" tabindex="-1">StudyBuddy: From Prototype to Public Release</h1>
+      <p>Improve the extension, test its blocking, package a release, and introduce it through a public landing page.</p>
+    </header>
+
+    <section class="panel" id="start">
+      <span class="eyebrow">Start here · session plan</span>
+      <h2>What will you be able to do?</h2>
+
+      <p>Today's decision is a GitHub Release with a manually installed ZIP, plus a separate GitHub Pages landing page—not a Chrome Web Store release. This lesson is a plan and a snapshot of the current code, not a claim that the package is ready or already public.</p>
+      <ol>
+        <li>Map the extension files and distinguish implemented behavior from ideas discussed in the session.</li>
+        <li>Investigate blocking and popup sizing; run the existing checks and test in a real browser.</li>
+        <li>Prepare an installable ZIP from the tested commit, clear instructions, release notes, and a landing page.</li>
+        <li>Observe a friend's installation and use the feedback to select the next improvement.</li>
+      </ol>
+      <div class="note info"><strong>Session question:</strong> Which part of StudyBuddy are you most proud to show, and what would make a stranger confident enough to try it?</div>
+      <p>Keep a notebook with the repository, commit, version, browser, test results, and decisions. Use fictional tasks in demos. Registration, pushing, releases, and Pages changes require the repository owner's approval.</p>
+    </section>
+
+    <section class="step" id="scope">
+      <span class="eyebrow">01 · What are we releasing?</span>
+      <h2>Four different things, four different jobs</h2>
+      <div class="grid">
+        <article class="card"><h3>Repository</h3><p>GitHub stores source files and commit history. A repository alone is not a running website.</p></article>
+        <article class="card"><h3>Pages deployment</h3><p>GitHub publishes a selected source as a static website at a URL. A later source update can deploy a newer site.</p></article>
+        <article class="card"><h3>Tag + Release</h3><p>A Git tag names a commit. A GitHub Release adds notes and optional files around a tag; it does not itself deploy Pages.</p></article>
+        <article class="card"><h3>Chrome extension</h3><p>A browser package has its own manifest, permissions and tests. A manually loaded ZIP does not go through Chrome Web Store review.</p></article>
+      </div>
+      <p>The renamed <a href="https://github.com/Levani131/StudyBuddy-extension">StudyBuddy-extension repository</a> was reviewed at commit <code>ba4c33e</code> on 5 December 2026. Unlike the earlier <code>coding</code> prototype, this snapshot contains a Manifest V3 extension. Recheck the latest commit before working: code can change.</p>
+      <div class="grid">
+        <article class="card"><h3>Entry and UI</h3><p><code>manifest.json</code> declares <code>index.html</code> as the popup; <code>styles.css</code> and <code>app.js</code> implement Focus, Tasks, Sites, and Progress tabs.</p></article>
+        <article class="card"><h3>Background</h3><p><code>service-worker.js</code> manages deadlines, alarms, progress and dynamic blocking rules; <code>timer-config.js</code> and <code>domain-utils.js</code> provide shared logic.</p></article>
+        <article class="card"><h3>Data and tests</h3><p>Tasks use extension-page local storage; timer, rewards and domains use <code>chrome.storage.local</code>. Three browser test pages simulate behavior, including mocked Chrome APIs.</p></article>
+      </div>
+      <div class="note warning"><strong>Session notes versus code:</strong> The session reported a “block all websites” button and pre-filled sites. This snapshot instead has optional suggestions and blocks only domains added to a selected list; no block-all mode or separate allow list was found. Treat those as ideas or verify a different branch—not as shipped features. Installed-browser enforcement is not yet demonstrated by the mocked tests.</div>
+      <div class="note tip"><strong>Try explaining:</strong> “If I make a GitHub Release, does my website automatically change?” Answer before opening the hint.</div>
+      <details>
+        <summary>Hint: releases and deployments</summary>
+        <p>No. A Release identifies and describes a version. With branch-based Pages, changes to the chosen publishing branch and folder cause a deployment. A Release or tag alone does not update that branch’s site.</p>
+      </details>
+    </section>
+
+    <section class="step" id="prepare">
+      <span class="eyebrow">02 · Release readiness</span>
+      <h2>Make a promise the app can keep</h2>
+      <div class="note info"><p><strong>Draft after the blocking checks pass:</strong> “StudyBuddy is a desktop browser extension for planning priorities, timing focus sessions, and blocking user-selected domains during focus.”</p><p>Verify the wording against the exact release: the standalone page is reminder-only, while extension blocking is limited to tested domains and browser conditions. Do not promise universal blocking or improved grades.</p></div>
+      <h3>Before publishing, check:</h3>
+      <ol>
+        <li><strong>Core tasks:</strong> add up to three sample tasks, select and complete one, move one to tomorrow, and reload. Record expected and actual results.</li>
+        <li><strong>Timer:</strong> start, pause, resume, take a break, finish a short session, and save or skip a learning win. Close the popup, reopen it, and check rewards are awarded once.</li>
+        <li><strong>Usability and failure:</strong> try keyboard navigation, a narrow screen, long text, invalid input, and unavailable storage. Explain or fix problems before inviting broad use; do not claim a save succeeded if it failed.</li>
+        <li><strong>Public materials:</strong> review the README, support route, data reset guidance, third-party asset permissions, and proprietary <code>LICENSE</code>. Remove secrets and private information; do not use real student tasks in screenshots.</li>
+        <li><strong>Consent:</strong> if testing with minors, follow relevant school and guardian-consent policies. Ask permission before sharing feedback, quotations, or images.</li>
+      </ol>
+      <div class="note warning"><strong>Public means public:</strong> GitHub Pages sites can be publicly accessible even when their source repository is private. Inspect the chosen source and repository history before sharing; simply deleting a secret from the latest commit does not remove it from history. If a credential was exposed, stop and ask for help to revoke or rotate it.</div>
+      <p><strong>Checkpoint:</strong> Name one passed check, one issue or unknown, and the next action. If a critical check fails, fix and re-test it before proceeding.</p>
+    </section>
+
+    <section class="step" id="blocking">
+      <span class="eyebrow">03 · Investigate and test</span>
+      <h2>Why might Steam still open?</h2>
+      <p>In <code>app.js</code>, the Steam suggestion adds <code>steampowered.com</code> and <code>steamcommunity.com</code> only when selected. In <code>service-worker.js</code>, <code>syncBlockingRules</code> generates dynamic rules for selected domains while focus is running, and removes its own reserved rules when focus is paused, reset, on break, or reconciled after expiry.</p>
+      <div class="note warning"><strong>Code finding and release blocker:</strong> The generated rule condition contains a domain <code>urlFilter</code> but no <code>resourceTypes</code> or <code>excludedResourceTypes</code>. Chrome documents that this default excludes <code>main_frame</code>, the top-level navigation request. A selected site may therefore still open. The existing mock verifies matching strings but does not enforce Chrome's request-type behavior. Confirm in an installed extension; add an appropriate explicit resource-type policy and tests before claiming blocking works.</div>
+      <p>Follow <a href="https://developer.chrome.com/docs/extensions/reference/api/declarativeNetRequest">Chrome's declarativeNetRequest reference</a>. A focused first decision is whether to block top-level navigations with <code>resourceTypes: ["main_frame"]</code> only, or also include other types. Test the chosen scope. When changing a rule's condition, update the equality check in <code>syncBlockingRules</code> too; otherwise existing rules may be incorrectly treated as up to date.</p>
+      <h3>Reproduce, then fix one slice</h3>
+      <ol>
+        <li>In an isolated desktop Chrome or Edge test profile, load the unpacked extension. Add Steam from Sites, start a short focus session, and navigate to <code>https://store.steampowered.com/</code> and <code>https://steamcommunity.com/</code>. Record the exact URL, browser, expected behavior, and observed result.</li>
+        <li>Check an unrelated site and a hostname look-alike, then pause, resume, start a break, reset, and let focus expire. Confirm selected sites are blocked only under the chosen policy and become reachable again when blocking stops. Existing pages, cached or service-worker-served content, unlisted domains, other browsers, and apps are not a guarantee of universal coverage.</li>
+        <li>Close the popup, restart the browser, and test sleep/wake. Alarms can be delayed; verify installed rules are reconciled and stale rules are removed. Check the extension's service-worker errors if a rule update fails.</li>
+        <li>Extend the mock test to assert the intended request types and rule replacement, then repeat the real-browser test. Test Steam Store and Community separately; selecting one service does not automatically cover all of its other domains or the Steam app.</li>
+      </ol>
+      <h3>“Block all” and a study allow list</h3>
+      <p>First decide with the user whether block-all is needed, which navigation types it covers, what happens on pause, and how to stop it immediately. Removing a selected domain from today's list is <em>not</em> a separate allow list. If adding a broad blocking mode, design explicit allow rules for approved study domains, their precedence and subdomains, and test conflicts and rule updates; an allow rule in this extension cannot override a block from another extension. Never leave users without a clear way to stop focus.</p>
+      <details>
+        <summary>AI prompt · investigate without guessing</summary>
+        <pre><code>Inspect the current manifest, domain utilities, service worker, and tests.
+Explain the actual selected-domain behavior and missing request types with
+official Chrome documentation. Propose a small fix for [chosen scope],
+including rule comparison and lifecycle tests. Do not claim real-browser
+enforcement or add a block-all feature until I approve and test it.</code></pre>
+      </details>
+      <div class="note success"><strong>Checkpoint:</strong> Show the rule policy, a test that would have caught the missing top-level navigation, and actual installed-browser results—including pause and recovery.</div>
+    </section>
+
+    <section class="step" id="ui">
+      <span class="eyebrow">04 · Interface and accessibility</span>
+      <h2>Make the popup fit the student</h2>
+      <p>The current popup uses four tabs. In <code>styles.css</code>, the later <code>html, body</code> rule fixes the popup at 380 × 560 CSS pixels, and <code>.app-view</code> hides overflow. A layout can look compact while clipping controls; changing only the outer width may not fix it.</p>
+      <ol>
+        <li>In the installed popup, inspect Focus first: subject, duration, timer, start/pause, reset, and break should be visible and usable. Check Tasks, Sites, and Progress too.</li>
+        <li>Try long text, maximum task counts, keyboard tab/arrow navigation, visible focus, and increased text size. At each size, confirm no essential control or error is clipped. If the popup cannot fit everything, prefer sensible internal scrolling or a full extension page over hiding content.</li>
+        <li>Run the existing popup navigation check as a regression aid, then repeat in a real browser. The tests use a 380 × 560 iframe and are not proof that Chrome's popup behaves correctly at every size.</li>
+      </ol>
+      <div class="note tip"><strong>Design decision:</strong> Keep frequent controls easy to reach; move secondary settings and achievements behind clear tabs or disclosures, not out of reach.</div>
+    </section>
+
+    <section class="step" id="git">
+      <span class="eyebrow">05 · Source and commit</span>
+      <h2>Know exactly what you are publishing</h2>
+      <p>A <strong>commit</strong> is a saved snapshot. A <strong>branch</strong> points to a line of commits; a <strong>remote</strong> is a named repository destination. The extension ZIP and its tag must come from the same tested commit. The separate Pages site reads its configured source on GitHub—not an uncommitted file on your computer.</p>
+      <ol>
+        <li>Open a terminal in <strong>your own StudyBuddy Git repository</strong>, not the parent mentorship repository. Confirm your destination and current work before changing anything:</li>
+      </ol>
+      <pre><code>git status --short --branch
+git remote -v
+git log -1 --oneline</code></pre>
+      <ol start="2">
+        <li>Check the remote URL with your mentor. The reviewed clone points to <code>Levani131/StudyBuddy-extension</code>; cloning it does not grant push permission. If the destination is unexpected or you lack permission, stop.</li>
+        <li>Review your intended changes with <code>git diff</code> and inspect untracked files too. Stage only explicitly chosen files, review <code>git diff --cached</code>, then commit using your normal workflow.</li>
+        <li>Push only after confirming the destination and branch. Verify on GitHub that the expected commit and files are present on the intended publishing branch.</li>
+      </ol>
+      <div class="note tip"><strong>Think:</strong> Does a local edit reach the site before it is committed and pushed? Does a push to an unrelated branch update the Pages source? Explain your answer.</div>
+      <details>
+        <summary>Hint: a safe sequence</summary>
+        <p>For branch-based Pages, the edit must reach the configured source branch and folder on GitHub. Staging and committing are local; pushing sends commits to the selected remote branch. Check the destination first and never run a destructive reset or force-push to “fix” uncertainty.</p>
+      </details>
+    </section>
+
+    <section class="step" id="tests">
+      <span class="eyebrow">06 · Test and install</span>
+      <h2>Make the manual installation understandable</h2>
+      <p>The existing README describes loading the repository folder unpacked. For a release, the user will download the <strong>attached ZIP</strong>, extract it, and select the extracted folder—not the ZIP itself. Once the owner has provided suitable permission to use the software, practice in a separate desktop test profile:</p>
+      <ol>
+        <li>Download the ZIP from the verified project release and extract it to a stable folder. Confirm that <code>manifest.json</code> is directly inside. Do not install an extension from an untrusted source.</li>
+        <li>Open <code>chrome://extensions</code> in desktop Chrome, enable <strong>Developer mode</strong>, choose <strong>Load unpacked</strong>, and select that folder. In desktop Edge, use <code>edge://extensions</code> and the corresponding developer-mode controls.</li>
+        <li>Inspect the extension card, permissions and errors; pin it if desired. Explain the requested <code>alarms</code>, <code>storage</code>, and <code>declarativeNetRequest</code> permissions before asking another person to install.</li>
+        <li>Keep the extracted folder in place. Developer-mode extensions can show warnings or be restricted by browser or organisation policy. A GitHub ZIP is not a Chrome Web Store installation and does not provide automatic Web Store updates; document a tested manual update procedure before promising one.</li>
+      </ol>
+      <div class="note info">This is a desktop Chrome/Edge path, not a mobile installation guide. The session reported mobile testing as blocked; support in other mobile browsers or platforms is outside this lesson and would need separate verification. The local-only extension has no account or cross-device sync; uninstalling or clearing data can cause loss. Accounts and a database remain future decisions, not guarantees.</div>
+      <h3>Run existing checks, then test the real extension</h3>
+      <p>In a separate test profile, from the repository root, start a local server with <code>python -m http.server 8000 --bind 127.0.0.1</code>. If port 8000 is in use, choose another port and use it in the URLs below. Open each page and record its visible pass/fail results:</p>
+      <ul>
+        <li><code>http://127.0.0.1:8000/tests/task-workflow.test.html</code></li>
+        <li><code>http://127.0.0.1:8000/tests/timer-worker.test.html</code></li>
+        <li><code>http://127.0.0.1:8000/tests/popup-navigation.test.html</code></li>
+      </ul>
+      <p>Stop your server with Ctrl+C in its terminal when finished. These tests use page storage and mocked Chrome APIs, so use only a test profile and synthetic data; passing them does not establish real blocking, installability, browser restart, or sleep/wake behavior. Repeat those checks using the extracted extension in desktop Chrome or Edge. <a href="https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world">Chrome's unpacked-extension guide</a> explains the load process.</p>
+    </section>
+
+    <section class="step" id="pages">
+      <span class="eyebrow">07 · Separate public home</span>
+      <h2>Publish a landing page with GitHub Pages</h2>
+      <p>The root <code>index.html</code> in this snapshot is the extension popup, <strong>not</strong> a landing page. There is no <code>docs</code> folder yet. Create a separate <code>docs/index.html</code> for the public home; do not replace the popup. Explain the product, permissions, local data, desktop compatibility, installation and support, and link to the actual GitHub Release when it exists.</p>
+      <ol>
+        <li>After review and an approved push of the landing page, open the correct repository's <strong>Settings → Pages</strong>. If the account and plan permit, choose <strong>Deploy from a branch</strong>, the intended branch (for example <code>main</code>), and <strong>/docs</strong>; save. Ask the owner if settings are unavailable.</li>
+        <li>In <strong>Actions</strong>, inspect the Pages run and its source commit. Wait for success; open the exact URL reported by Pages. A typical project URL includes <code>/StudyBuddy-extension/</code>, so use relative asset links and check them at the real URL.</li>
+        <li>Check the landing page in a private window, with keyboard and a narrow viewport. Verify the download link points to the intended published release, and check instructions and privacy statements against the actual package.</li>
+      </ol>
+      <div class="note warning"><strong>Separate products:</strong> The landing page does not install the extension or provide its blocking permissions. Extension data and website data have different origins and do not automatically sync. GitHub Pages is public hosting, not private storage or a database.</div>
+      <p>If settings are unavailable, check access and eligibility; if a run fails or the URL is 404, inspect the Actions log, selected branch, and <code>docs/index.html</code>. See <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site">GitHub's Pages instructions</a>.</p>
+      <div class="note success"><strong>Checkpoint:</strong> Record the source commit, successful run, verified landing URL, and working release link—or mark each as pending.</div>
+    </section>
+
+    <section class="step" id="release">
+      <span class="eyebrow">08 · Package and release</span>
+      <h2>Make a ZIP from the tested extension</h2>
+      <p>The current manifest says version <code>1.0.0</code>; <code>v1.0.0</code> is an example tag, not proof that version or tag is available or ready. Choose a version, update the manifest when appropriate, commit it, and record the exact commit tested. Fix release blockers first. The landing page and extension may have different tested commits.</p>
+      <div class="note warning"><strong>License decision before download:</strong> The repository's actual file is <code>LICENSE</code>, not <code>LICENSE.md</code>. It reserves all rights and grants no permission to use, reproduce, modify, or distribute without prior written permission. A public GitHub repository does not override those terms. If Levani wants strangers to install and use the extension, he must explicitly decide and document an appropriate permission while retaining proprietary ownership; obtain qualified legal advice if needed. Do not imply the current notice already grants end-user installation rights.</div>
+      <h3>Prepare and inspect the package</h3>
+      <ol>
+        <li>Confirm the correct remote and a clean, reviewed working tree with <code>git remote -v</code>, <code>git status --short --branch</code>, and <code>git log -1 --oneline</code>. Ensure the committed files match the tested version; if anything changed, commit and re-test rather than packaging an unverified mixture.</li>
+        <li>The current runtime needs <code>manifest.json</code>, <code>index.html</code>, <code>styles.css</code>, <code>app.js</code>, <code>service-worker.js</code>, <code>timer-config.js</code>, and <code>domain-utils.js</code>. Include <code>legacy-export.html</code>, <code>legacy-export.js</code>, <code>README.md</code>, and the reviewed <code>LICENSE</code> as applicable. Inspect the manifest and script references again if the code changes. Exclude <code>.git</code>, test data, secrets, and unrelated documents.</li>
+        <li>In PowerShell <strong>from the extension repository root</strong>, after checking the file list and choosing an unused output name, this example creates a ZIP one level above the repository. It does not overwrite an existing ZIP:</li>
+      </ol>
+      <pre><code>$files = @(
+  "manifest.json", "index.html", "styles.css", "app.js",
+  "service-worker.js", "timer-config.js", "domain-utils.js",
+  "legacy-export.html", "legacy-export.js", "README.md", "LICENSE"
+)
+Compress-Archive -LiteralPath $files -DestinationPath ..\StudyBuddy-v1.0.0.zip</code></pre>
+      <ol start="4">
+        <li>Extract the ZIP into a new empty folder. Verify <code>manifest.json</code> is directly in that folder with its referenced files—not nested inside an extra directory. Load the <em>extracted</em> folder in a clean browser profile and repeat the actual extension checks. Archive layout or installation failures block release.</li>
+        <li>Document the ZIP filename, manifest version, tested commit, test profile and results. The packaged files must match the commit to be tagged. Do not publish an untested archive or rely on GitHub's automatically generated source archive as the prepared installation package.</li>
+      </ol>
+      <h3>Tag and attach the ZIP</h3>
+      <ol>
+        <li>Check the remote and choose an unused tag. Replace <code>TESTED_COMMIT_SHA</code> with the extension commit actually tested and compare the tag's resolved commit before pushing. If the tag exists or the SHA is wrong, stop; do not overwrite or move a published tag.</li>
+      </ol>
+      <pre><code>git show --no-patch TESTED_COMMIT_SHA
+git tag -a v1.0.0 TESTED_COMMIT_SHA -m "StudyBuddy v1.0.0"
+git show --no-patch v1.0.0
+git push origin refs/tags/v1.0.0</code></pre>
+      <p>Push only after the repository owner approves and you have verified the remote. On GitHub choose <strong>Releases → Draft a new release</strong>, select the existing tag, attach the tested ZIP, and write accurate notes. Save a draft or mark a preview as a pre-release if appropriate. After approval, publish, download the attached ZIP from the release, and verify its contents and installation. A GitHub Release does not itself deploy Pages or submit to the Chrome Web Store.</p>
+      <h3>Example release notes</h3>
+      <pre><code>StudyBuddy v1.0.0 — desktop extension preview
+ZIP: [attached file]; commit: [tested SHA].
+Features: [only what this exact build actually does].
+Tested: [browser versions, checks, dates, and actual results].
+Known limits: [blocking, data, installation, and open issues].
+Install and support: [verified instructions and support link].</code></pre>
+      <p>See <a href="https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository">GitHub's release instructions</a> and <a href="https://git-scm.com/book/en/v2/Git-Basics-Tagging">Git's tagging guide</a>.</p>
+      <div class="note success"><strong>Checkpoint:</strong> Show that the manifest, extracted ZIP, tag, and tested commit agree; report whether the release is draft, published, or still pending.</div>
+    </section>
+
+    <section class="step" id="updates">
+      <span class="eyebrow">09 · Updates and recovery</span>
+      <h2>What happens after the first launch?</h2>
+      <ol>
+        <li>Make a change in an appropriate branch, review and test it, then use the agreed merge and push workflow. Update the manifest version for a new extension package; test and attach a new ZIP to a new tag and release.</li>
+        <li>Explain the manual update steps only after testing them in a separate profile. Loading a new folder may create a separate extension rather than update the existing one; uninstalling the old extension can remove its data. Plan and test migration before recommending removal.</li>
+        <li>For a broken landing page, inspect the Pages run. For a bad commit on a shared branch, discuss a reviewed <code>git revert</code> of the specific commit with the owner, test the result, and verify the new deployment. A release/tag alone is not a rollback.</li>
+        <li>For a broken extension release, report the issue and provide a newly tested package and instructions. Do not force-push, move published tags, delete history, or assume a previous ZIP restores users' local data.</li>
+      </ol>
+      <p><strong>Checkpoint:</strong> Draw the path from an approved change to a new live site. Where would you find the commit and the deployment failure message?</p>
+    </section>
+
+    <section class="step" id="learn">
+      <span class="eyebrow">10 · Discover, share, learn</span>
+      <h2>Find users before adding more features</h2>
+      <p>Help people understand the site: use a descriptive title and meta description, explain who it helps and how local data works, and provide clear support. Once the actual site is live, verify it in <a href="https://search.google.com/search-console/about">Google Search Console</a>. Search visibility takes time and is not guaranteed. Avoid keyword stuffing and unproven claims.</p>
+      <p>Invite a willing friend to test the release ZIP only after the owner has clarified permission to use it. Observe download, extraction, permissions, installation and the first task without coaching. Ask what is confusing, use fictional data, and record consent-based observations. Explain only the blocking behavior verified in that package; the standalone page is reminder-only.</p>
+      <h3>Try a five-person usability test</h3>
+      <ol>
+        <li>Give each participant sample assignments and ask them to choose a priority and begin without coaching.</li>
+        <li>Observe success, time to choose, hesitation, and what they would use instead. An example target is four of five completing the selection flow unaided; choose the threshold before testing.</li>
+        <li>Summarise repeated confusion, not individual private data. Five people can reveal usability issues, not prove broad demand or better grades. To test whether the three-item limit is <em>faster</em>, design a comparison with an alternative.</li>
+      </ol>
+      <p><strong>Feature hypothesis:</strong> “Focus on this task” could connect the selected priority to the timer. Show a sketch and watch whether the current separation causes difficulty before building it. Gentle recovery, local backup, and a separate blocking extension are other possibilities—not commitments.</p>
+      <div class="note tip"><strong>Discuss:</strong> Which observation would make you build the task-to-timer connection? Which would make you defer it?</div>
+    </section>
+
+    <section class="step" id="review">
+      <span class="eyebrow">11 · Reflect and explain</span>
+      <h2>Your release evidence card</h2>
+      <pre><code>Repository and branch: [confirmed destination]
+Candidate commit: [SHA]
+Manifest version and ZIP: [version / filename / tested SHA]
+Blocking and popup checks: [browser / URLs / lifecycle / observed results]
+Installation and usage permission: [tested steps / owner decision]
+Pages source and URL: [branch / folder / actual URL]
+Deployment run and result: [link / status / deployed SHA]
+Checks performed: [steps / browser / date / actual results]
+Release tag and URL: [tag / SHA / URL, or not yet]
+Known limitations and support: [what users should know]
+User-test question: [one observable question]
+Next 20–30 minute task: [action and how to verify it]</code></pre>
+      <p>Give your mentor a two-minute explanation: what is public, which version was tested, how a future change reaches the site, and what you still do not know. If something is not done, record it as pending—not as a failure.</p>
+      <details>
+        <summary>AI prompt · Review evidence, not guesses</summary>
+        <pre><code>Review my sanitized StudyBuddy release evidence [card above].
+Explain the relationship between the tested extension commit, ZIP, tag,
+GitHub Release, and separate Pages deployment. Identify missing checks
+and one safe next step.
+Use current official documentation. Do not invent a successful deployment,
+publish, change settings, push, or access credentials on my behalf.</code></pre>
+      </details>
+    </section>
+
+    <footer class="footer">
+      <p><a href="lesson12.html">Return to the StudyBuddy self-study workbook</a> · <a href="index.html">Lesson index</a></p>
+    </footer>
+  </main>
+</body>
+</html>
