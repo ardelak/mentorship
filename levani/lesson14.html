@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Lesson 14: practical browser extension release options, publishing steps, updates, and rollback for Levani's StudyBuddy project." />
+  <title>Lesson 14: Product Release &amp; Updates | Mentorship</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17223b;
+      --soft: #4b5670;
+      --paper: #f3f1e7;
+      --rule: #d8d1bc;
+      --amber: #70480e;
+      --amber-wash: #f1e1be;
+      --green-wash: #e1eee6;
+      --blue-wash: #eef1f7;
+      --warning-wash: #f5e1dc;
+      --shadow: 0 1px 2px rgb(23 34 59 / 6%), 0 6px 20px rgb(23 34 59 / 7%);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      background-image: radial-gradient(circle at 1px 1px, rgb(23 34 59 / 5%) 1px, transparent 0);
+      background-size: 22px 22px;
+      font: 1.03rem/1.7 system-ui, sans-serif;
+    }
+    h1, h2, h3 { margin: 0; font-family: Georgia, serif; line-height: 1.2; }
+    p { margin: 0 0 1rem; }
+    a { color: var(--amber); text-underline-offset: .18em; }
+    :focus-visible { outline: 3px solid #9a5d00; outline-offset: 3px; }
+    code { font-family: Consolas, monospace; overflow-wrap: anywhere; }
+    :not(pre) > code { background: #eae6d9; padding: .1em .3em; border-radius: 4px; }
+    .skip {
+      position: absolute; top: .5rem; left: .5rem; z-index: 10;
+      background: white; padding: .5rem; transform: translateY(-200%);
+    }
+    .skip:focus { transform: none; }
+    .topnav {
+      display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; align-items: center;
+      padding: .8rem max(1rem, calc((100% - 920px) / 2));
+      border-bottom: 1px solid var(--rule); background: var(--paper);
+      position: sticky; top: 0; z-index: 5;
+    }
+    .brand { color: var(--ink); font: italic 600 1.1rem Georgia, serif; }
+    .topnav nav {
+      display: flex; flex-wrap: wrap; gap: .4rem 1rem;
+      margin-left: auto; font-size: .88rem; font-weight: 700;
+    }
+    .wrap { max-width: 920px; margin: auto; padding: 0 1.25rem 5rem; }
+    .hero { text-align: center; padding: 3rem 0 1.5rem; }
+    .stamp {
+      width: 110px; height: 110px; margin: 0 auto 1.5rem;
+      border: 2px dashed #b8791c; border-radius: 50%;
+      display: grid; place-items: center; transform: rotate(-5deg);
+      color: var(--amber); font: 600 .72rem/1.4 Consolas, monospace;
+    }
+    .hero h1 {
+      font-size: clamp(2.4rem, 1.3rem + 4vw, 3.8rem);
+      font-style: italic; font-weight: 500;
+    }
+    .hero p { max-width: 720px; margin: .9rem auto; color: var(--soft); font-size: 1.1rem; }
+    .eyebrow {
+      display: block; color: var(--amber); font: 600 .75rem/1.4 Consolas, monospace;
+      text-transform: uppercase; margin-bottom: .45rem;
+    }
+    .panel, .card, details {
+      background: white; border: 1px solid var(--rule);
+      border-radius: 12px; box-shadow: var(--shadow);
+    }
+    .panel { padding: clamp(1.2rem, 4vw, 2rem); margin: 1.5rem 0; }
+    .panel h2 { font-size: 1.5rem; margin-bottom: .7rem; }
+    .step { margin: 3.4rem 0; }
+    .step > h2 { font-size: clamp(1.7rem, 1.25rem + 1.5vw, 2.2rem); margin-bottom: .6rem; }
+    .step h3, .panel h3 { font-size: 1.25rem; margin: 1.5rem 0 .5rem; }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+      gap: .8rem;
+    }
+    .card { padding: 1rem 1.1rem; }
+    .card h3 { margin: 0 0 .4rem; font-size: 1.1rem; }
+    .card p { font-size: .95rem; }
+    .note {
+      border: 1px solid var(--rule); border-radius: 8px;
+      padding: 1rem 1.15rem; margin: 1.2rem 0;
+    }
+    .info { background: var(--blue-wash); border-color: #c9d2e6; }
+    .tip { background: var(--amber-wash); border-color: #e2c98a; }
+    .warning { background: var(--warning-wash); border-color: #e3b6ac; }
+    .success { background: var(--green-wash); border-color: #b9d8c5; }
+    .note > :last-child, .card > :last-child { margin-bottom: 0; }
+    details { margin: 1rem 0; padding: .9rem 1rem; }
+    summary { cursor: pointer; font-weight: 700; }
+    pre {
+      margin: .8rem 0; padding: 1rem; border-radius: 8px;
+      background: #1e2735; color: #f5f7fb;
+      white-space: pre-wrap; overflow-wrap: anywhere;
+      font: .9rem/1.6 Consolas, monospace;
+    }
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+    th, td { border: 1px solid var(--rule); padding: .65rem; text-align: left; vertical-align: top; }
+    th { background: #eae6d9; }
+    li + li { margin-top: .35rem; }
+    .footer { padding-top: 1rem; border-top: 1px solid var(--rule); color: var(--soft); }
+    @media (max-width: 600px) {
+      .topnav nav { margin-left: 0; }
+      .hero { padding-top: 2rem; }
+      .wrap { padding-inline: 1rem; }
+    }
+    @media print {
+      .topnav, .skip { display: none; }
+      body { background: white; }
+      .wrap { max-width: none; padding: 0; }
+      .panel, .card { break-inside: avoid; }
+      pre { color: black; background: #eee; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#lesson">Skip to lesson</a>
+  <header class="topnav">
+    <a class="brand" href="index.html">Mentorship</a>
+    <nav aria-label="Lesson sections">
+      <a href="#start">Start</a>
+      <a href="#session">Session</a>
+      <a href="#options">Release options</a>
+      <a href="#prepare">Prepare</a>
+      <a href="#publish">Publish</a>
+      <a href="#update">Update</a>
+      <a href="#homework">Homework</a>
+    </nav>
+  </header>
+
+  <main class="wrap" id="lesson">
+    <header class="hero">
+      <div class="stamp">LESSON 14<br />PACKAGE &amp; UPDATE</div>
+      <h1>Product Release &amp; Extension Updates</h1>
+      <p>Choose a distribution route, prepare a tested package, publish it, update it safely, and explain what a new release does and does not guarantee.</p>
+    </header>
+
+    <section class="panel" id="start">
+      <span class="eyebrow">Start here · release mission</span>
+      <h2>A release is a tested version, not just a ZIP</h2>
+      <p>A browser extension release connects a repository commit, a browser package, a store listing or download page, release notes, and update instructions. These pieces can get out of sync quickly. Lesson 13 prepared the project; Lesson 14 chooses and documents an actual distribution route.</p>
+      <div class="grid">
+        <article class="card">
+          <h3>Source</h3>
+          <p>The exact commit and branch containing the tested code.</p>
+        </article>
+        <article class="card">
+          <h3>Package</h3>
+          <p>A manifest, code, icons, and assets packaged for one supported browser.</p>
+        </article>
+        <article class="card">
+          <h3>Distribution</h3>
+          <p>A browser store, a signed add-on, a GitHub Release, or an enterprise-managed package.</p>
+        </article>
+      </div>
+      <div class="note warning">
+        <strong>Release blocker:</strong> do not promise selected-domain blocking until real-browser testing verifies top-level navigation and lifecycle behavior. A passing mock does not prove an installed extension enforces rules.
+      </div>
+    </section>
+
+    <section class="panel" id="session">
+      <span class="eyebrow">Today · practical session</span>
+      <h2>Route for this lesson</h2>
+      <ol>
+        <li><strong>10 min — Review:</strong> inspect the manifest, repository state, tested commit, and actual browser behavior.</li>
+        <li><strong>10 min — Choose:</strong> compare Chrome, Edge, Firefox, GitHub Release, and enterprise distribution.</li>
+        <li><strong>15 min — Prepare:</strong> increase the manifest version, clean the package, and complete listing and privacy text.</li>
+        <li><strong>15 min — Publish or stage:</strong> either submit a real store package with owner approval or practice the account-free route.</li>
+        <li><strong>10 min — Plan updates:</strong> prepare release notes, test an update, and record rollback and support steps.</li>
+      </ol>
+      <p>The mentor and student should not create accounts, pay fees, or publish under an unknown identity without owner approval.</p>
+    </section>
+
+    <section class="step" id="options">
+      <span class="eyebrow">01 · Choose a release route</span>
+      <h2>Which distribution option fits the project?</h2>
+      <table>
+        <thead>
+          <tr><th scope="col">Route</th><th scope="col">Registration cost</th><th scope="col">Best use</th><th scope="col">Update behavior</th><th scope="col">Main limitation</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Chrome Web Store</strong></td><td>One-time $5 developer registration fee</td><td>Public Chrome distribution and discoverability</td><td>Automatic browser updates after an approved submission</td><td>Identity, policies, privacy disclosure, review, and possible rejection</td></tr>
+          <tr><td><strong>Microsoft Edge Add-ons</strong></td><td>No registration fee for the Edge developer program</td><td>A second public Chromium-browser listing</td><td>Approved package updates are managed by Edge</td><td>Requires registration, listing review, and possible browser-specific testing</td></tr>
+          <tr><td><strong>Firefox Add-ons (AMO)</strong></td><td>Listing/signing account is generally free</td><td>Official Firefox distribution</td><td>Signed add-on updates are managed by Firefox</td><td>May require manifest or API compatibility changes</td></tr>
+          <tr><td><strong>GitHub Release ZIP</strong></td><td>Free</td><td>Small-team, open-source, or trusted-user distribution</td><td>Manual: download and reinstall or load a new folder</td><td>Not a searchable store listing; no automatic store updates</td></tr>
+          <tr><td><strong>Enterprise deployment</strong></td><td>Depends on organization tools</td><td>Approved organization-owned users</td><td>Policy or extension-management tools</td><td>Requires administrator access and organization rules</td></tr>
+        </tbody>
+      </table>
+      <p>For StudyBuddy, a practical first decision is: <strong>prepare a Chrome/Edge-compatible ZIP and use GitHub Releases for controlled testing</strong>, while the owner decides whether to pay and complete identity verification for a Chrome Web Store listing.</p>
+      <div class="note info">
+        <strong>Official information:</strong>
+        <a href="https://developer.chrome.com/docs/webstore/register/">Chrome developer registration</a>,
+        <a href="https://learn.microsoft.com/en-us/microsoft-edge/extensions/publish/create-dev-account">Microsoft Edge developer account</a>,
+        and <a href="https://addons.mozilla.org/developers/">Mozilla Add-on Developer Hub</a>.
+        Policies and fees can change; check the live account screen before paying or publishing.
+      </div>
+      <h3>Choose with acceptance criteria</h3>
+      <pre><code>Goal: [who needs to install it]
+Browser support: [Chrome, Edge, Firefox, enterprise Chrome]
+Audience: [public, controlled testers, organization]
+Budget: [$5, free store, or free self-distribution]
+Update need: [automatic or manual]
+Evidence required: [real-browser checks]
+Decision: [route]
+Reason: [trade-off]
+Not chosen: [route and why]</code></pre>
+    </section>
+
+    <section class="step" id="prepare">
+      <span class="eyebrow">02 · Prepare the package</span>
+      <h2>Create one reproducible release candidate</h2>
+      <ol>
+        <li>Work in a reviewed branch and confirm the repository is at the intended commit.</li>
+        <li>Run <code>git status</code>, <code>git diff</code>, and the relevant tests. Remove generated files, secrets, private notes, and local test data.</li>
+        <li>Inspect <code>manifest.json</code>. Confirm the name, description, icons, permissions, host permissions, and minimum browser version match the package you intend to publish.</li>
+        <li>Increase a numeric manifest version for an update. Browser stores and update systems use the package version; a higher version is required for Chrome updates.</li>
+        <li>Package only the extension folder. The ZIP or store upload must contain <code>manifest.json</code> at the top level—not inside a second folder.</li>
+        <li>Create a release identifier such as <code>v1.1.0</code>. Keep it tied to the candidate commit and the manifest version.</li>
+      </ol>
+      <div class="note tip">
+        <strong>Practice sequence:</strong>
+        <pre><code>git status --short --branch
+git log -1 --oneline
+# review manifest.json
+# run existing tests
+# create and test the candidate ZIP</code></pre>
+      </div>
+      <h3>Release package checklist</h3>
+      <table>
+        <thead><tr><th scope="col">Check</th><th scope="col">Evidence</th></tr></thead>
+        <tbody>
+          <tr><td>Candidate commit is known</td><td>SHA, branch, and repository URL</td></tr>
+          <tr><td>Manifest version is correct</td><td>Manifest value and previous version</td></tr>
+          <tr><td>Required permissions are explained</td><td>Permission to feature mapping</td></tr>
+          <tr><td>Privacy text matches behavior</td><td>Data handling and storage locations</td></tr>
+          <tr><td>ZIP layout is correct</td><td><code>manifest.json</code> is at top level</td></tr>
+          <tr><td>Core journey passed</td><td>Task, timer, blocking, and storage tests</td></tr>
+          <tr><td>No secrets are included</td><td><code>.env</code>, tokens, private profiles, and keys excluded</td></tr>
+          <tr><td>Support and update instructions exist</td><td>Landing page or README</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="step" id="publish">
+      <span class="eyebrow">03 · Publish or stage</span>
+      <h2>Chrome Web Store: real practical steps</h2>
+      <p>Publishing requires the project owner's account and approval. For a student project, the owner may be Levani's parent or the organization; do not register a new identity or pay a fee merely to practice.</p>
+      <ol>
+        <li>Open the <a href="https://chromewebstore.google.com/">Chrome Web Store</a> developer dashboard and confirm the developer identity and publishing region.</li>
+        <li>Accept the developer agreement and complete identity verification and 2-step verification required for the account.</li>
+        <li>Pay the one-time $5 developer registration fee only after the owner approves. The fee is per developer account, not a separate price for every free extension.</li>
+        <li>Choose <strong>New item</strong>, upload the tested ZIP, and complete name, summary, description, screenshots, category, language, and icon details.</li>
+        <li>Complete the privacy declaration and data-use answers honestly. Explain permissions and justify any host or network access.</li>
+        <li>Choose a distribution region and audience. Do not select an audience or policy based on a guessed reviewer decision.</li>
+        <li>Submit for review. Review time is not guaranteed, and the store can request changes or reject the package.</li>
+      </ol>
+      <div class="note warning">
+        <strong>Do not link to a store listing before it exists.</strong> Also do not claim a listing is public or approved until the owner confirms the exact item and published status.
+      </div>
+      <h3>Edge and Firefox alternatives</h3>
+      <p><strong>Microsoft Edge Add-ons:</strong> register a Microsoft/Partner Center developer account, submit a compatible package, complete listing and privacy details, then submit for review. The Edge Add-ons program states that there is no registration fee.</p>
+      <p><strong>Firefox AMO:</strong> use the Firefox Developer Hub, sign in, upload the add-on, and complete listing, version, source, and review requirements. Mozilla signs public add-ons distributed through AMO.</p>
+      <div class="note info">
+        A Chromium extension package may work in Chrome and Edge, but one package is not automatically valid everywhere. Check the manifest, APIs, policy declarations, browser minimum version, icons, and real behavior in each browser.
+      </div>
+      <h3>Free controlled distribution</h3>
+      <ol>
+        <li>Tag and push the tested commit; attach the tested ZIP to a GitHub Release.</li>
+        <li>Document that this is a manual desktop install and name the supported browser.</li>
+        <li>Ask the user to extract the ZIP and load the extracted folder in Developer mode, not to load the ZIP itself.</li>
+        <li>Keep a stable folder location. Test updates without assuming that Chrome, Edge, or Firefox will preserve every local data state.</li>
+      </ol>
+    </section>
+
+    <section class="step" id="update">
+      <span class="eyebrow">04 · Update an already released extension</span>
+      <h2>Treat an update as a small new release</h2>
+      <pre><code>1. Open an issue or small change record
+2. Create a branch
+3. Implement one update
+4. Increase manifest version
+5. Test in a separate browser profile
+6. Review the diff and package
+7. Upload or attach a new package
+8. Submit the store update or publish the GitHub Release
+9. Verify install/update behavior
+10. Publish release notes and support guidance</code></pre>
+      <h3>Chrome Web Store update steps</h3>
+      <ol>
+        <li>Open the existing item in the developer dashboard.</li>
+        <li>Upload a new ZIP whose manifest version is higher than the currently published or pending version.</li>
+        <li>Update listing text, screenshots, or privacy answers when the package behavior changes.</li>
+        <li>Submit the new package for review. Publishing remains subject to account and store status.</li>
+        <li>Track the submission and published version. Do not claim the update reached users until the store and installed browser show it.</li>
+      </ol>
+      <p>Chrome is designed to update installed extensions automatically once an update is available and the extension is idle, but an open popup or active service worker can delay installation. Browser policy, network timing, and device state can affect when it happens.</p>
+      <div class="note info">
+        For a local test only: open <code>chrome://extensions</code>, enable Developer mode, and use <strong>Update</strong> or reload/load the updated unpacked folder. Confirm the visible extension version and repeat the critical journey. Official Chrome update behavior is described in
+        <a href="https://developer.chrome.com/docs/extensions/develop/concepts/extensions-update-lifecycle">The Chrome Extension update lifecycle</a>.
+      </div>
+      <h3>What should increase in the manifest?</h3>
+      <pre><code>1.0.0 → 1.0.1  # one bug fix
+1.0.1 → 1.1.0  # one backward-compatible feature
+1.1.0 → 2.0.0  # breaking behavior or significant scope change</code></pre>
+      <p>Levani should use semantic versioning consistently and explain which category matches the change. A store submission still depends on the platform’s exact version rules and review process.</p>
+      <h3>Testing an update</h3>
+      <ul>
+        <li>Install or load the old candidate in a test profile.</li>
+        <li>Create one unfinished task and one completed task; record timer state and selected domains.</li>
+        <li>Apply the new package.</li>
+        <li>Verify that important existing data survived and that no duplicate timer or reward events occurred.</li>
+        <li>Test the critical journey, new behavior, pause/expiry, browser restart, and failure states.</li>
+        <li>If data migration fails, stop the rollout and give users a recovery or rollback plan.</li>
+      </ul>
+      <details>
+        <summary>Can a store listing be “rolled back” instantly?</summary>
+        <p>Not simply. Do not assume moving a Git tag or deleting a GitHub Release restores users' installed versions. In a store, submit a new tested package and unpublish or revise the listing if the product owner decides to stop distribution. For unpacked or manually distributed packages, provide tested replacement instructions and explain data-loss risks before reinstalling.</p>
+      </details>
+    </section>
+
+    <section class="panel" id="homework">
+      <span class="eyebrow">Homework · 90–120 minutes</span>
+      <h2>Create a release packet and an update drill</h2>
+      <ol>
+        <li><strong>Choose and justify (15 min):</strong> compare two distribution routes and choose one for a controlled test. State the cost, audience, update method, and main risk.</li>
+        <li><strong>Build a release candidate (25 min):</strong> confirm the commit and manifest version, run tests, inspect the package, and create a top-level ZIP.</li>
+        <li><strong>Install in a test profile (25 min):</strong> load the ZIP folder or unpacked package. Test tasks, timer, blocking, pause/resume, restart, and a storage failure if the project supports it.</li>
+        <li><strong>Practice an update (25 min):</strong> change the manifest to a higher test version, prepare a second candidate, and verify that existing test data and behavior survive. Do not publish it without approval.</li>
+        <li><strong>Write release notes (20 min):</strong> describe what changed, what was tested, known limitations, update steps, and support instructions. Link the notes to the candidate commit.</li>
+      </ol>
+      <h3>Release packet template</h3>
+      <pre><code>Repository and branch:
+Candidate commit:
+Old version:
+New version:
+Chosen distribution route:
+Audience and browser support:
+Package filename or store item:
+Test browser and version:
+Tests passed:
+Real-browser checks:
+Known limitations:
+Privacy and permission changes:
+Update and rollback instructions:
+Release notes:
+Next action and owner:</code></pre>
+      <h3>Ready to finish?</h3>
+      <ul>
+        <li>I can explain why the package belongs to a specific commit and version.</li>
+        <li>I can compare a store, GitHub Release, and enterprise distribution route.</li>
+        <li>I can build a valid package and install it in a test profile.</li>
+        <li>I can explain Chrome's $5 registration rule and why owner approval is required before payment.</li>
+        <li>I can prepare a manifest version increase and test an update.</li>
+        <li>I can write release notes that include tested behavior and limitations.</li>
+        <li>I can state what happens in a rollback or failed update.</li>
+      </ul>
+      <div class="note tip">
+        <strong>Next lesson:</strong> Section 15 continues with a repeatable test strategy and continuous integration. It will begin only after the StudyBuddy release blocker has an evidence-based status.
+      </div>
+    </section>
+
+    <section class="step" id="review">
+      <span class="eyebrow">Knowledge check · explain it aloud</span>
+      <h2>Can you defend the release decision?</h2>
+      <details>
+        <summary>1. Why might a public store be better than a GitHub ZIP?</summary>
+        <p>A store can provide discovery, installation, updates, signing, and a maintained listing. It also adds registration, review, policy, privacy, and account-maintenance work.</p>
+      </details>
+      <details>
+        <summary>2. What must change for a Chrome extension update?</summary>
+        <p>The update package must contain the new code and a manifest version higher than the previous package. Store and local-install procedures also need a tested review, upload or reload, and verification.</p>
+      </details>
+      <details>
+        <summary>3. Why should a $5 Chrome fee require owner approval?</summary>
+        <p>The account and payment create a public developer identity and publishing responsibility. Levani should not commit the owner to payment or a listing without explicit authorization.</p>
+      </details>
+      <details>
+        <summary>4. Does a GitHub tag update an installed extension?</summary>
+        <p>No. A tag identifies source; it does not send code to an installed browser unless a manual or automatic update process also fetches and installs a new package.</p>
+      </details>
+      <details>
+        <summary>5. What makes a new release ready?</summary>
+        <p>A known commit, a tested package, accurate permissions and privacy details, real-browser evidence, a clear version, release notes, update instructions, and an honest known-limitations statement.</p>
+      </details>
+    </section>
+
+    <footer class="footer">
+      <p><a href="lesson13.html">Previous: Lesson 13 — Public release preparation</a> · <a href="index.html">Lesson index</a></p>
+    </footer>
+  </main>
+</body>
+</html>
