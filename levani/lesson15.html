@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Student lesson for beginning our browser-based astrophysics simulation project." />
+  <title>Lesson 15: Build the Astrophysics Simulation | Mentorship</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17223b;
+      --soft: #4b5670;
+      --paper: #f3f1e7;
+      --rule: #d8d1bc;
+      --amber: #70480e;
+      --amber-wash: #f1e1be;
+      --blue-wash: #eef1f7;
+      --green-wash: #e1eee6;
+      --warning-wash: #f5e1dc;
+      --shadow: 0 1px 2px rgb(23 34 59 / 6%), 0 6px 20px rgb(23 34 59 / 7%);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      background-image: radial-gradient(circle at 1px 1px, rgb(23 34 59 / 5%) 1px, transparent 0);
+      background-size: 22px 22px;
+      font: 1.03rem/1.7 system-ui, sans-serif;
+    }
+    h1, h2, h3 { margin: 0; font-family: Georgia, serif; line-height: 1.2; }
+    p { margin: 0 0 1rem; }
+    a { color: var(--amber); text-underline-offset: .18em; }
+    :focus-visible { outline: 3px solid #9a5d00; outline-offset: 3px; }
+    code { font-family: Consolas, monospace; overflow-wrap: anywhere; }
+    :not(pre) > code {
+      background: #eae6d9;
+      padding: .1em .3em;
+      border-radius: 4px;
+    }
+    .skip {
+      position: absolute;
+      top: .5rem;
+      left: .5rem;
+      z-index: 10;
+      background: white;
+      padding: .5rem;
+      transform: translateY(-200%);
+    }
+    .skip:focus { transform: none; }
+    .topnav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem 1.5rem;
+      align-items: center;
+      padding: .8rem max(1rem, calc((100% - 1040px) / 2));
+      border-bottom: 1px solid var(--rule);
+      background: var(--paper);
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+    .brand { color: var(--ink); font: italic 600 1.1rem Georgia, serif; }
+    .topnav nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .4rem 1rem;
+      margin-left: auto;
+      font-size: .88rem;
+      font-weight: 700;
+    }
+    .wrap { max-width: 980px; margin: auto; padding: 0 1.25rem 5rem; }
+    .hero { text-align: center; padding: 3rem 0 1.5rem; }
+    .stamp {
+      width: 110px;
+      height: 110px;
+      margin: 0 auto 1.5rem;
+      border: 2px dashed #b8791c;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      transform: rotate(-5deg);
+      color: var(--amber);
+      font: 600 .72rem/1.4 Consolas, monospace;
+    }
+    .hero h1 {
+      font-size: clamp(2.4rem, 1.3rem + 4vw, 3.8rem);
+      font-style: italic;
+      font-weight: 500;
+    }
+    .hero p {
+      max-width: 760px;
+      margin: .9rem auto;
+      color: var(--soft);
+      font-size: 1.1rem;
+    }
+    .eyebrow {
+      display: block;
+      color: var(--amber);
+      font: 600 .75rem/1.4 Consolas, monospace;
+      text-transform: uppercase;
+      margin-bottom: .45rem;
+    }
+    .panel, .card, details {
+      background: white;
+      border: 1px solid var(--rule);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+    }
+    .panel { padding: clamp(1.2rem, 4vw, 2rem); margin: 1.5rem 0; }
+    .panel h2 { font-size: 1.5rem; margin-bottom: .7rem; }
+    .step { margin: 3.4rem 0; }
+    .step > h2 {
+      font-size: clamp(1.7rem, 1.25rem + 1.5vw, 2.2rem);
+      margin-bottom: .6rem;
+    }
+    .step h3, .panel h3 { font-size: 1.25rem; margin: 1.5rem 0 .5rem; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+      gap: .8rem;
+    }
+    .card { padding: 1rem 1.1rem; }
+    .card h3 { margin: 0 0 .4rem; font-size: 1.1rem; }
+    .card p { font-size: .95rem; }
+    .note {
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      padding: 1rem 1.15rem;
+      margin: 1.2rem 0;
+    }
+    .info { background: var(--blue-wash); border-color: #c9d2e6; }
+    .tip { background: var(--amber-wash); border-color: #e2c98a; }
+    .warning { background: var(--warning-wash); border-color: #e3b6ac; }
+    .success { background: var(--green-wash); border-color: #b9d8c5; }
+    .note > :last-child, .card > :last-child { margin-bottom: 0; }
+    details { margin: 1rem 0; padding: .9rem 1rem; }
+    summary { cursor: pointer; font-weight: 700; }
+    pre {
+      margin: .8rem 0;
+      padding: 1rem;
+      border-radius: 8px;
+      background: #1e2735;
+      color: #f5f7fb;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font: .9rem/1.6 Consolas, monospace;
+    }
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+    th, td {
+      border: 1px solid var(--rule);
+      padding: .65rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: #eae6d9; }
+    li + li { margin-top: .35rem; }
+    .prompt {
+      border: 1px solid #b8c4d8;
+      border-left: 5px solid #5879a8;
+      background: #f7f9fc;
+    }
+    .prompt strong {
+      display: block;
+      margin-bottom: .45rem;
+      color: #3e5579;
+    }
+    .footer {
+      padding-top: 1rem;
+      border-top: 1px solid var(--rule);
+      color: var(--soft);
+    }
+    @media (max-width: 600px) {
+      .topnav nav { margin-left: 0; }
+      .hero { padding-top: 2rem; }
+      .wrap { padding-inline: 1rem; }
+    }
+    @media print {
+      .topnav, .skip { display: none; }
+      body { background: white; }
+      .wrap { max-width: none; padding: 0; }
+      .panel, .card { break-inside: avoid; }
+      pre { color: black; background: #eee; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#lesson">Skip to lesson</a>
+  <header class="topnav">
+    <a class="brand" href="index.html">Mentorship</a>
+    <nav aria-label="Lesson sections">
+      <a href="#start">Start</a>
+      <a href="#project-start">Project start</a>
+      <a href="#vision">Feature ideas</a>
+      <a href="#goal">Goal</a>
+      <a href="#technology">Technology</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#model">Data model</a>
+      <a href="#build">Build</a>
+      <a href="#verify">Verify</a>
+      <a href="#homework">Homework</a>
+    </nav>
+  </header>
+
+  <main class="wrap" id="lesson">
+    <header class="hero">
+      <div class="stamp">LESSON 15<br />SOLAR EXPLORER</div>
+      <h1>Build the Astrophysics Simulation</h1>
+      <p>Today we turn the planet ideas into a small, working browser application. You will make the product decisions; an AI coding assistant will help implement, explain, test, and inspect the technical code.</p>
+    </header>
+
+    <section class="panel" id="start">
+      <span class="eyebrow">Today's rule · 60 minutes</span>
+      <h2>You own the decisions. AI does the typing.</h2>
+      <ol>
+        <li><strong>Decide:</strong> choose the first working journey and what is explicitly excluded.</li>
+        <li><strong>Design:</strong> explain the data model and the parts of the application.</li>
+        <li><strong>Delegate:</strong> ask AI to generate a small implementation from your decisions.</li>
+        <li><strong>Review:</strong> read the result, run it, identify mistakes, and improve it.</li>
+        <li><strong>Explain:</strong> show that you understand the architecture, not just the final screen.</li>
+      </ol>
+      <div class="note info">
+        <strong>Important:</strong> “The AI wrote this” is not a result. A useful result is “I decided that planet facts belong in data, I delegated a data validator to AI, and I verified the validator catches missing units.”
+      </div>
+      <p><strong>Suggested 60-minute route:</strong> review the brief and draft plan (15 min), request and review a mockup (15 min), identify open questions and a possible first task (10 min), refine the vision and scope (10 min), and compare technology choices (10 min). Update the plan with our decisions; finish the remaining checks and implementation as homework if needed.</p>
+    </section>
+
+    <section class="step" id="project-start">
+      <span class="eyebrow">01 · Plan before we build</span>
+      <h2>Turn our brief into a buildable project</h2>
+      <p>A <strong>project brief</strong> describes our idea, audience and goals. A <strong>development plan</strong> turns that idea into an ordered set of small, testable milestones. A <strong>mockup</strong> shows what an interface could look like; it is not proof that the simulation works.</p>
+      <div class="note warning">
+        <strong>Before prompting:</strong> open our own project folder in the coding assistant and identify the actual brief. The prompts below use <code>project_brief.md</code> as an example; replace it with the real path if the filename differs. If no brief exists, first write a short one together covering the audience, goals, feature ideas and constraints. Do not ask the assistant to guess missing details.
+      </div>
+
+      <h3>Step 1 · Analyze the brief and create our development plan</h3>
+      <p>We start with the audience and goals in the brief. The assistant proposes a first journey, scope and technology, and identifies gaps. We review its draft now, then refine our decisions in the sections that follow.</p>
+      <div class="note prompt">
+        <strong>AI prompt · brief to development plan</strong>
+        <pre><code>Read [project_brief.md] in our project folder. If it is missing,
+stop and ask us for its correct path or contents.
+
+Summarize the audience, goals, feature ideas and constraints. Separate
+facts stated in the brief from assumptions and open questions. Propose
+an MVP and the smallest two-planet slice, then list later features.
+
+Create [development-plan.md] with:
+- the problem, audience and proposed user journey
+- proposed MVP scope and deferred features
+- a suggested starting technology and key trade-offs
+- ordered milestones with deliverables, dependencies and acceptance checks
+- a small first-task backlog, risks, source and accuracy requirements
+- a testing and feedback approach, and questions for us to decide
+
+Use the brief as the source of truth; do not invent requirements or
+scientific facts. Mark scope and technology as proposals for our review.
+If the destination already exists, inspect it and ask before overwriting.
+Do not build the app or publish anything in this task.
+Summarize what you created and the decisions we need to review.</code></pre>
+      </div>
+      <p><strong>Our review:</strong> can we explain the proposed MVP, name one deferred feature and point to a measurable completion check for the first milestone? Make any immediate corrections; we will revisit the plan after discussing features and technology.</p>
+
+      <h3>Step 2 · Generate a user-interface mockup</h3>
+      <p>Using the draft plan, we try a possible first screen and planet-selection journey. The mockup should distinguish the proposed first slice from future screens, and clearly label illustrative data and non-working controls.</p>
+      <div class="note prompt">
+        <strong>AI prompt · create the mockup</strong>
+        <pre><code>Read our brief [project_brief.md] and reviewed draft plan
+[development-plan.md]. Create a self-contained HTML/CSS mockup at
+[mockup.html] for a proposed two-planet journey: select Earth or Jupiter,
+see facts with units and sources, and view a simplified cross-section.
+
+Show how it could work on desktop and a narrow screen. Use semantic
+controls, visible focus and readable contrast. Label any example data,
+approximations and controls that are not functional. If the destination
+exists, inspect it and ask before overwriting. Do not implement the real
+simulation or invent scientific claims.
+
+Tell us how to open the mockup, which interactions work, and what still
+needs implementation. Ask us for feedback before changing the scope.</code></pre>
+      </div>
+      <p><strong>Our review:</strong> open it in a browser, try the named working interactions and keyboard navigation, and inspect a narrow view. Choose one improvement and record it; do not mistake a visual prototype for a tested app. The existing <a href="simulation-project-mockups.html">Solar Explorer mockups</a> are examples to discuss, not a finished implementation.</p>
+
+      <h3>Step 3 · Check assumptions, evidence and a possible first task</h3>
+      <p>Before coding, we need to know what we might build, what could go wrong and how we will recognize success. An assistant can propose checks, but we make the decisions and verify sources ourselves.</p>
+      <div class="note prompt">
+        <strong>AI prompt · prepare our first implementation</strong>
+        <pre><code>Review our brief [project_brief.md], reviewed draft plan
+[development-plan.md], and mockup [mockup.html].
+
+1. List unresolved assumptions and the decisions we must make.
+2. Explain the proposed data, view, state and calculation boundaries.
+3. Suggest reliable sources to verify for Earth and Jupiter, the units
+   needed, and how to label missing or uncertain facts. Do not invent
+   values, citations or claim that a source was checked if it was not.
+4. Propose a small first task with acceptance criteria, one focused
+   automated test and a browser/keyboard check, including a missing-fact
+   case.
+5. Identify setup or privacy risks and give the smallest safe next step.
+
+Report findings and questions; do not install dependencies, change code,
+create accounts or publish. Wait for us to choose and approve the task.</code></pre>
+      </div>
+      <div class="note tip">
+        <strong>Our handoff:</strong> we have reviewed a draft plan and mockup and recorded uncertainties. Next, explore the feature ideas, agree the MVP and compare technology choices. Update the plan and mockup as needed, then approve a first task before implementation.
+      </div>
+    </section>
+
+    <section class="step" id="vision">
+      <span class="eyebrow">02 · Our project vision</span>
+      <h2>What could our app eventually do?</h2>
+      <p>These are possibilities, not a checklist for today. We can choose, change, or discard ideas as we learn what users need and what we can build reliably.</p>
+      <div class="grid">
+        <article class="card">
+          <h3>Explore planets</h3>
+          <p>Browse all eight planets; see mass, density, size, distance from the Sun, rotation and orbital periods; and compare or sort them by size. Explore atmospheric composition, pressure and extent where reliable data exists.</p>
+        </article>
+        <article class="card">
+          <h3>Look inside</h3>
+          <p>Open simplified cutaways of planetary layers and cores, with labels describing their materials, sources and uncertainties.</p>
+        </article>
+        <article class="card">
+          <h3>Watch and experiment</h3>
+          <p>View planets orbiting the Sun, adjust the date and speed, compare rotation and day length, and experiment with a planet's orbit. A later version could add real-time 3D and N-body gravity, which models gravitational interactions among multiple bodies.</p>
+        </article>
+        <article class="card">
+          <h3>Learn through play</h3>
+          <p>Answer a quiz with explanations and retry options. Future enhancements could include achievements or other optional challenges.</p>
+        </article>
+        <article class="card">
+          <h3>Travel through space</h3>
+          <p>Estimate how long a journey might take at a chosen speed. Later ideas include a spaceship builder, fuel capacity and consumption, and a travel animation.</p>
+        </article>
+        <article class="card">
+          <h3>Improve accuracy and sharing</h3>
+          <p>Add ephemeris data for more accurate positions on chosen dates, live astronomy data, or accounts to save progress. Ephemeris positions still depend on the source, model and precision; they are not perfectly exact.</p>
+        </article>
+      </div>
+      <div class="note warning">
+        <strong>Why not build everything now?</strong> Each feature adds decisions, code, tests and possible errors. Trying them all together makes it hard to finish or know what works. We will first define a minimum viable product (MVP): the smallest useful version we can demonstrate and verify.
+      </div>
+      <p><strong>Our path:</strong> build today's two-planet slice first; expand it into the planned browser MVP with a simple 2D view, planet comparisons, quiz and illustrative travel estimate; then consider advanced features one at a time. Once the MVP runs smoothly, we will use feedback, passing tests, browser checks and accurate source labels to decide what to add next. Real-time 3D, N-body gravity, higher-precision ephemerides, a full spaceship builder, fuel systems and accounts are later options, not prerequisites for the MVP.</p>
+      <div class="note prompt">
+        <strong>AI prompt · help us prioritize, not build everything</strong>
+        <pre><code>Help us define the scope of our browser-based Solar System app.
+Here are the features we are considering: [paste our chosen ideas].
+Our first audience is [audience] and our available time is [time].
+
+Separate a small, useful MVP from later ideas. Explain the trade-offs,
+suggest a first two-planet slice and give observable acceptance checks.
+Do not implement features or assume we approved your choices.
+Ask us to choose what stays in scope.</code></pre>
+      </div>
+    </section>
+
+    <section class="step" id="goal">
+      <span class="eyebrow">03 · First vertical slice</span>
+      <h2>What should work before we add more features?</h2>
+      <p>Our first slice is smaller than the full planned MVP: it is one complete journey that lets us test the data and interface before adding the other MVP features.</p>
+      <div class="grid">
+        <article class="card">
+          <h3>First journey</h3>
+          <p>Open the app → choose Earth or Jupiter → see its facts → inspect a simple cross-section → explain what is approximate.</p>
+        </article>
+        <article class="card">
+          <h3>First planet set</h3>
+          <p>Earth and Jupiter first. Add the remaining planets only after the two-planet structure works.</p>
+        </article>
+        <article class="card">
+          <h3>First evidence</h3>
+          <p>One passing data test, one browser view, and one clear limitation statement.</p>
+        </article>
+      </div>
+      <h3>Our scope decision</h3>
+      <table>
+        <thead><tr><th>Build now</th><th>Delay</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Two planet records, planet selection, fact panel, approximate cross-section, source links</td>
+            <td>Real-time 3D, N-body gravity, exact ephemerides, full spaceship builder, fuel systems, accounts</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="note warning">
+        <strong>Exit test:</strong> Our app cannot count as complete if it has a beautiful planet image but no sourced facts or no place to explain limitations.
+      </div>
+    </section>
+
+    <section class="step" id="technology">
+      <span class="eyebrow">04 · Our technology choices</span>
+      <h2>Which tools fit our project?</h2>
+      <p>A <strong>frontend</strong> is the part we see and use in the browser. A <strong>backend</strong> is a separate program, usually running on a server, that the frontend can ask to process or store information. A <strong>game engine</strong> provides tools for creating interactive scenes, animation and other behavior. We do not need all three to start.</p>
+
+      <div class="note success">
+        <strong>Our recommended starting point:</strong> static HTML, CSS and JavaScript with local planet data. HTML structures the page, CSS styles it, and JavaScript handles selection and calculations in the browser. “Static” means the hosting service delivers files without running our server code; the page can still be interactive. No Python server, Unity project or account is required for today's slice.
+      </div>
+
+      <h3>Our options and trade-offs</h3>
+      <p>These are practical options for this project, not every possible technology. We can combine some of them later if the benefit justifies the extra work.</p>
+      <div class="grid">
+        <article class="card">
+          <h3>Static HTML, CSS and JavaScript</h3>
+          <p><strong>How:</strong> the browser loads the page, code and local data files; JavaScript updates the display.</p>
+          <p><strong>Pros:</strong> simple to share on static hosting; no server to maintain; enough for our first slice and a 2D MVP.</p>
+          <p><strong>Cons:</strong> JavaScript is needed for interactive behavior; heavier calculations can slow the browser; shared accounts and protected server-side secrets need another service.</p>
+        </article>
+        <article class="card">
+          <h3>Web frontend + Python backend</h3>
+          <p><strong>How:</strong> the browser sends a request to a Python service, for example one built with Flask or FastAPI, and receives a result to display.</p>
+          <p><strong>Pros:</strong> we can reuse Python skills and suitable scientific libraries; a backend can support shared data or calculations across devices.</p>
+          <p><strong>Cons:</strong> we must run and deploy a service, handle connection failures, and maintain its security and any stored data. Static hosting alone cannot run that server.</p>
+        </article>
+        <article class="card">
+          <h3>Python in the browser</h3>
+          <p><strong>How:</strong> a browser-compatible Python runtime, such as Pyodide, loads alongside our web page; ordinary browser JavaScript cannot directly run a Python file on its own.</p>
+          <p><strong>Pros:</strong> we can experiment with Python without operating our own backend, subject to the runtime and package support.</p>
+          <p><strong>Cons:</strong> users download an additional runtime; startup, memory and supported libraries can be limiting. We still need a browser interface and must test device compatibility.</p>
+        </article>
+        <article class="card">
+          <h3>Web 3D with JavaScript</h3>
+          <p><strong>How:</strong> we keep a web app and use browser graphics, possibly with a library such as Three.js, for an interactive 3D scene.</p>
+          <p><strong>Pros:</strong> a natural continuation of a browser-first app; 3D can help users explore viewpoints and movement.</p>
+          <p><strong>Cons:</strong> graphics, performance, accessibility and device support need extra work. A realistic-looking scene is not proof of accurate physics or planetary positions.</p>
+        </article>
+        <article class="card">
+          <h3>Unity game engine</h3>
+          <p><strong>How:</strong> we build a scene and behavior in Unity, typically using C#, and can investigate a browser build as an alternative interface or an embedded scene.</p>
+          <p><strong>Pros:</strong> built-in scene editing, 3D rendering and animation tools can help if an interactive 3D experience becomes central.</p>
+          <p><strong>Cons:</strong> we must learn and maintain another toolchain; browser builds can be large and device-dependent. Embedding a Unity scene in a web page requires an explicit communication bridge and separate testing, not just adding a component to HTML. Check current licensing, build requirements and platform support before choosing it.</p>
+        </article>
+      </div>
+      <div class="note info">
+        <strong>Our future decision:</strong> add a Python backend only when a specific need, such as a suitable scientific calculation or shared data, outweighs operating a server. Try web 3D or assess Unity only when a tested 3D experience is worth the complexity. Python, 3D libraries and Unity do not automatically provide accurate astronomy or N-body physics: we must choose, source and test the model.
+      </div>
+      <h3>How our architecture could grow</h3>
+      <pre><code>Today:        browser → HTML/CSS + JavaScript + local planet data
+Optional:     browser → Python API → calculations or shared data
+Optional 3D:  browser → web 3D scene OR an integrated Unity build</code></pre>
+      <p>These are alternative or combinable paths, not a required sequence. If we change the stack, we will recheck deployment, accessibility, scientific sources and tests.</p>
+      <div class="note prompt">
+        <strong>AI prompt · help us evaluate our technology choice</strong>
+        <pre><code>Our first goal is [describe our two-planet browser journey].
+Our later interests are [features]. Our constraints are [devices, time,
+hosting and experience].
+
+Compare static HTML/CSS/JavaScript, a Python backend, Python in the
+browser, web 3D and Unity for our needs. Explain what runs in the browser
+and what requires a server, plus deployment, learning and maintenance
+trade-offs. Recommend the smallest starting stack and explain what
+evidence would justify a change later. Do not install tools, add services
+or implement a new stack until we approve the decision.</code></pre>
+      </div>
+      <div class="note tip">
+        <strong>My check:</strong> I can explain why our first slice does not need a backend, name a reason we might add one, and describe one cost of using a 3D engine.
+      </div>
+    </section>
+
+    <section class="step" id="architecture">
+      <span class="eyebrow">05 · Understand the architecture</span>
+      <h2>Keep one job in each part</h2>
+      <div class="grid">
+        <article class="card">
+          <h3>Data</h3>
+          <p>Planet facts, units, source metadata, and uncertainty labels live here.</p>
+        </article>
+        <article class="card">
+          <h3>View</h3>
+          <p>HTML and CSS display the screen. The view should not invent scientific facts.</p>
+        </article>
+        <article class="card">
+          <h3>State</h3>
+          <p>JavaScript remembers the selected planet, date, and current quiz or travel choices.</p>
+        </article>
+        <article class="card">
+          <h3>Calculations</h3>
+          <p>Pure functions calculate comparisons and later travel estimates. They should not depend on HTML.</p>
+        </article>
+        <article class="card">
+          <h3>Tests</h3>
+          <p>Tests check facts, conversions, missing values, and user-visible rules.</p>
+        </article>
+        <article class="card">
+          <h3>Documentation</h3>
+          <p>README, sources, assumptions, and limitations explain what the model is and is not.</p>
+        </article>
+      </div>
+
+      <h3>A simple folder structure</h3>
+      <pre><code>simulation-mvp/
+├── index.html
+├── styles.css
+├── data/
+│   └── planets.js
+├── src/
+│   ├── app.js
+│   └── calculations.js
+├── tests/
+│   └── calculations.test.js
+├── SOURCES.md
+└── README.md</code></pre>
+      <p>The exact structure can change, but every file should have one understandable responsibility.</p>
+
+      <h3>How the parts communicate</h3>
+      <p><strong>Data → State → View.</strong> The application loads planet data, stores which planet is selected, then tells the interface what to display.</p>
+      <pre><code>planet record
+    ↓
+selected planet in application state
+    ↓
+details and cross-section in the view</code></pre>
+      <div class="note tip">
+        <strong>Explain back to the mentor:</strong> “Which files contain scientific facts? Where is the selected planet stored? Which file would change for a new planet? Which file would change for a new screen?”
+      </div>
+    </section>
+
+    <section class="step" id="model">
+      <span class="eyebrow">06 · Design before coding</span>
+      <h2>Create a reliable planet record</h2>
+      <p>A record is a structured description of one planet. Every number needs units. Uncertain facts should be labeled as ranges or approximate values.</p>
+      <pre><code>{
+  "id": "earth",
+  "name": "Earth",
+  "planetType": "terrestrial",
+  "radius": { "value": 6371, "unit": "km", "label": "mean" },
+  "mass": { "value": 5.9722e24, "unit": "kg", "label": "estimated" },
+  "density": { "value": 5.51, "unit": "g/cm³", "label": "mean" },
+  "distanceFromSun": { "value": 149.6, "unit": "million km", "label": "average" },
+  "rotationPeriod": { "value": 23.934, "unit": "hours", "label": "sidereal" },
+  "sources": [
+    { "title": "NASA Planetary Fact Sheet", "url": "https://example-source-needed" }
+  ]
+}</code></pre>
+      <div class="note warning">
+        <strong>Do not keep the example URL.</strong> Replace it with the real source you verified. If you cannot find a reliable source for an internal layer, mark it as approximate or leave it out.
+      </div>
+
+      <h3>Decision checklist</h3>
+      <ul>
+        <li>Does every numeric field include a unit?</li>
+        <li>Does the name explain what a value means, such as average or mean?</li>
+        <li>Can two planets be compared using the same field name and unit?</li>
+        <li>Is an atmosphere called surface pressure or cloud-level pressure correctly?</li>
+        <li>Can the UI display a missing fact clearly instead of showing <code>undefined</code>?</li>
+        <li>Are source links stored as data rather than pasted as random UI text?</li>
+      </ul>
+
+      <div class="note prompt">
+        <strong>AI prompt · data model review</strong>
+        <pre><code>Act as a software architect and science reviewer for our
+astrophysics project. We want a browser-only MVP with Earth and Jupiter.
+Review this proposed planet data structure: [paste structure].
+
+Your response must:
+1. Identify fields that could be ambiguous or missing units.
+2. Point out atmosphere or internal-structure claims that need a source.
+3. Check whether the structure supports a planet detail panel.
+4. Suggest one small validation rule at a time.
+5. Do not invent scientific values or source links.
+6. Ask for our decision where requirements are unclear.
+
+Keep implementation suggestions small and explain why each change helps.</code></pre>
+      </div>
+    </section>
+
+    <section class="step" id="build">
+      <span class="eyebrow">07 · Delegate implementation safely</span>
+      <h2>Give AI one small technical task at a time</h2>
+      <p>Technical detail is delegated, but you still choose the behavior and define acceptance criteria first.</p>
+
+      <h3>Task A — Create the planet data</h3>
+      <div class="note prompt">
+        <strong>Student prompt</strong>
+        <pre><code>Create a JavaScript or JSON planet data module for Earth and Jupiter.
+Use this agreed structure: [paste structure].
+
+Rules:
+- Use only verified values that I provide below.
+- Never substitute invented values for missing data.
+- Include source URL and a reliability or approximation label.
+- Keep internal layers simplified and clearly educational.
+- Add no 3D rendering or live API in this task.
+- Return setup instructions and explain each changed file.</code></pre>
+      </div>
+      <p><strong>What you review:</strong> units, source links, missing values, and whether you would understand each field six months later.</p>
+
+      <h3>Task B — Validate the data</h3>
+      <div class="note prompt">
+        <strong>Student prompt</strong>
+        <pre><code>Implement the smallest validator for the planet data module.
+
+Validate that:
+- id and name exist
+- radius, mass, density, distance, and rotation fields contain a number and unit
+- source entries contain title and URL
+- missing scientific uncertainty is reported rather than silently replaced
+
+Do not add a framework. Provide a small test for:
+1. a valid Earth record
+2. a record missing units
+3. a record missing a source
+
+Explain what each test proves.</code></pre>
+      </div>
+      <p><strong>What you review:</strong> Does the test fail for the right reason? Could the validator accidentally accept <code>"undefined"</code> or an empty string?</p>
+
+      <h3>Task C — Build the planet detail screen</h3>
+      <div class="note prompt">
+        <strong>Student prompt</strong>
+        <pre><code>Using [HTML/CSS/JavaScript] and the existing data module, build
+the smallest working planet detail journey for Earth and Jupiter.
+
+Required behavior:
+- A user can select Earth or Jupiter.
+- The selected planet name and facts appear.
+- Values show units and approximation labels.
+- The cross-section is labeled "simplified educational model."
+- Source links open in a new tab with rel="noopener".
+- Missing facts show "Not provided" rather than an invented value.
+- The interface works with keyboard and a mobile-width layout.
+
+Do not add orbit animation, a quiz, or travel estimation yet.
+List assumptions and keep changes inside [agreed files].</code></pre>
+      </div>
+      <p><strong>What you review:</strong> accessibility, source accuracy, and whether missing values are handled honestly.</p>
+
+      <h3>Task D — Add one test to the running app</h3>
+      <div class="note prompt">
+        <strong>Student prompt</strong>
+        <pre><code>Add one focused browser or unit test for this behavior:
+"Given Jupiter is selected, the detail view shows Jupiter's name and
+the density value uses g/cm³."
+
+Use the existing test setup or the smallest dependency-free setup.
+Do not add broad test scaffolding or rewrite the application.
+Show exactly how to run the test and interpret a passing or failing result.</code></pre>
+      </div>
+    </section>
+
+    <section class="step" id="verify">
+      <span class="eyebrow">08 · Verify like an engineer</span>
+      <h2>A screen is not proof by itself</h2>
+      <p>After AI changes code, use this sequence.</p>
+      <ol>
+        <li><strong>Read:</strong> open the diff and explain what each file changed.</li>
+        <li><strong>Run:</strong> execute the project setup and tests.</li>
+        <li><strong>Inspect:</strong> open the app and click, keyboard-navigate, and resize it.</li>
+        <li><strong>Challenge:</strong> remove or change one data value and see whether the app handles the edge case.</li>
+        <li><strong>Explain:</strong> show a friend that Earth and Jupiter share the same data structure.</li>
+      </ol>
+
+      <h3>Today’s evidence card</h3>
+      <pre><code>Repository or branch:
+First behavior:
+Files changed:
+Planet records tested:
+Test command and result:
+Browser tested:
+One passed check:
+One known limitation:
+One peer or mentor question:
+Next smallest task:</code></pre>
+
+      <div class="note success">
+        <strong>Definition of done:</strong> Earth and Jupiter can be selected, facts appear with units, an internal view is labeled approximate, sources are visible, a test passes, and I can explain the data/view/state separation.
+      </div>
+    </section>
+
+    <section class="panel" id="homework">
+      <span class="eyebrow">Homework · 90–120 minutes</span>
+      <h2>Build and defend the first slice</h2>
+      <ol>
+        <li><strong>Set up (15 min):</strong> create or open the <code>simulation-mvp</code> branch and confirm the repository state.</li>
+        <li><strong>Model (20 min):</strong> add the Earth and Jupiter records using verified values and source links.</li>
+        <li><strong>Delegate (30 min):</strong> ask AI to add a validator and one focused test.</li>
+        <li><strong>Build (30 min):</strong> ask AI for the smallest planet-detail interface, then review the diff.</li>
+        <li><strong>Test (15 min):</strong> run the test and complete the planet-selection journey in a browser.</li>
+      </ol>
+
+      <h3>Pull request description</h3>
+      <pre><code>## Product decision
+First journey includes Earth and Jupiter only.
+
+## What changed
+- Planet data structure
+- Data validation
+- Planet detail view
+- Simplified educational cross-section
+
+## Evidence
+- Test command:
+- Test result:
+- Browser check:
+- Screenshot or recording:
+
+## Limitations
+- No exact planetary positions
+- No 3D or N-body model
+- Cross-section is approximate
+
+## Scientific sources
+- [source title and URL]
+
+## Next task
+One smallest feature for the next session.</code></pre>
+
+      <h3>Before we finish, can you explain?</h3>
+      <ul>
+        <li>Which files contain facts, state, code, and presentation?</li>
+        <li>How could AI accidentally add a false planet fact?</li>
+        <li>What is an approximation, and why must the interface label it?</li>
+        <li>How is a planet data record different from application state?</li>
+        <li>What is a vertical slice?</li>
+        <li>What evidence proves that one planet fact appears correctly?</li>
+      </ul>
+    </section>
+
+    <section class="step">
+      <span class="eyebrow">Next session</span>
+      <h2>Add only one of these after the first slice works</h2>
+      <div class="grid">
+        <article class="card"><h3>Orbit view</h3><p>Add the simplified 2D Solar System and date control.</p></article>
+        <article class="card"><h3>Comparison</h3><p>Compare Earth and Jupiter using the same units.</p></article>
+        <article class="card"><h3>Quiz</h3><p>Add five questions with explanation and retry.</p></article>
+        <article class="card"><h3>Travel estimate</h3><p>Add one constant-speed Earth-to-Mars calculation.</p></article>
+      </div>
+      <div class="note info">
+        <strong>Product rule:</strong> Add the next feature only if the mentor agrees it strengthens the same journey. Do not build all features in parallel.
+      </div>
+      <p class="footer">View the architecture and screen plan: <a href="simulation-project-mockups.html">Solar Explorer UI mockups</a>.</p>
+    </section>
+  </main>
+</body>
+</html>
