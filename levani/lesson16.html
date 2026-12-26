@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Mentorship lesson for completing and validating the SpaceBuddy-Simulation project.">
+  <title>Lesson 16: Develop the Astrophysics Simulation | Mentorship</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17223b;
+      --soft: #4b5670;
+      --paper: #f3f1e7;
+      --card: #fff;
+      --rule: #d8d1bc;
+      --amber: #70480e;
+      --amber-wash: #f1e1be;
+      --blue-wash: #eef1f7;
+      --green-wash: #e1eee6;
+      --warning-wash: #f5e1dc;
+      --shadow: 0 1px 2px rgb(23 34 59 / 6%), 0 8px 24px rgb(23 34 59 / 8%);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      background-image: radial-gradient(circle at 1px 1px, rgb(23 34 59 / 5%) 1px, transparent 0);
+      background-size: 22px 22px;
+      font: 1.03rem/1.7 system-ui, sans-serif;
+    }
+    h1, h2, h3 { margin: 0; font-family: Georgia, serif; line-height: 1.2; }
+    p { margin: 0 0 1rem; }
+    a { color: var(--amber); text-underline-offset: .18em; }
+    code { font-family: Consolas, monospace; overflow-wrap: anywhere; }
+    :not(pre) > code { background: #eae6d9; padding: .1em .3em; border-radius: 4px; }
+    :focus-visible { outline: 3px solid #9a5d00; offset: 3px; }
+    .skip {
+      position: absolute; top: .5rem; left: .5rem; z-index: 10;
+      background: white; padding: .5rem; transform: translateY(-200%);
+    }
+    .skip:focus { transform: none; }
+    .topnav {
+      display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; align-items: center;
+      padding: .8rem max(1rem, calc((100% - 1040px) / 2));
+      border-bottom: 1px solid var(--rule); background: var(--paper);
+      position: sticky; top: 0; z-index: 5;
+    }
+    .brand { color: var(--ink); font: italic 600 1.1rem Georgia, serif; }
+    .topnav nav {
+      display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin-left: auto;
+      font-size: .88rem; font-weight: 700;
+    }
+    .wrap { max-width: 980px; margin: auto; padding: 0 1.25rem 5rem; }
+    .hero { text-align: center; padding: 3rem 0 1.5rem; }
+    .stamp {
+      width: 110px; height: 110px; margin: 0 auto 1.5rem;
+      border: 2px dashed #b8791c; border-radius: 50%;
+      display: grid; place-items: center; transform: rotate(-5deg);
+      color: var(--amber); font: 600 .72rem/1.4 Consolas, monospace;
+    }
+    .hero h1 { font-size: clamp(2.4rem, 1.3rem + 4vw, 3.8rem); font-style: italic; font-weight: 500; }
+    .hero p { max-width: 760px; margin: .9rem auto; color: var(--soft); font-size: 1.1rem; }
+    .eyebrow {
+      display: block; color: var(--amber); font: 600 .75rem/1.4 Consolas, monospace;
+      text-transform: uppercase; margin-bottom: .45rem;
+    }
+    .panel, .card, details {
+      background: var(--card); border: 1px solid var(--rule);
+      border-radius: 12px; box-shadow: var(--shadow);
+    }
+    .panel { padding: clamp(1.2rem, 4vw, 2rem); margin: 1.5rem 0; }
+    .panel h2 { font-size: 1.5rem; margin-bottom: .7rem; }
+    .step { margin: 3.4rem 0; }
+    .step > h2 { font-size: clamp(1.7rem, 1.25rem + 1.5vw, 2.2rem); margin-bottom: .6rem; }
+    .step h3, .panel h3 { font-size: 1.25rem; margin: 1.5rem 0 .5rem; }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+      gap: .8rem;
+    }
+    .card { padding: 1rem 1.1rem; }
+    .card h3 { margin: 0 0 .4rem; font-size: 1.1rem; }
+    .card p { font-size: .95rem; }
+    .note { border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.15rem; margin: 1.2rem 0; }
+    .info { background: var(--blue-wash); border-color: #c9d2e6; }
+    .tip { background: var(--amber-wash); border-color: #e2c98a; }
+    .warning { background: var(--warning-wash); border-color: #e3b6ac; }
+    .success { background: var(--green-wash); border-color: #b9d8c5; }
+    .note > :last-child, .card > :last-child { margin-bottom: 0; }
+    details { margin: 1rem 0; padding: .9rem 1rem; }
+    summary { cursor: pointer; font-weight: 700; }
+    pre {
+      margin: .8rem 0; padding: 1rem; border-radius: 8px;
+      background: #1e2735; color: #f5f7fb;
+      white-space: pre-wrap; overflow-wrap: anywhere;
+      font: .9rem/1.6 Consolas, monospace;
+    }
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+    th, td { border: 1px solid var(--rule); padding: .65rem; text-align: left; vertical-align: top; }
+    th { background: #eae6d9; }
+    li + li { margin-top: .35rem; }
+    .prompt { border: 1px solid #b8c4d8; border-left: 5px solid #5879a8; background: #f7f9fc; }
+    .prompt strong { display: block; margin-bottom: .45rem; color: #3e5579; }
+    .illustration {
+      margin: 1.2rem 0; border: 1px solid var(--rule); border-radius: 10px;
+      background: #fbfaf5; overflow: hidden;
+    }
+    .illustration svg { display: block; width: 100%; height: auto; }
+    .footer { padding-top: 1rem; border-top: 1px solid var(--rule); color: var(--soft); }
+    @media (max-width: 600px) {
+      .topnav nav { margin-left: 0; }
+      .hero { padding-top: 2rem; }
+      .wrap { padding-inline: 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#lesson">Skip to lesson</a>
+  <header class="topnav">
+    <a class="brand" href="index.html">Mentorship</a>
+    <nav aria-label="Lesson sections">
+      <a href="#state">Current state</a>
+      <a href="#order">Feature order</a>
+      <a href="#technology">Technology</a>
+      <a href="#features">Vertical slices</a>
+      <a href="#architecture-role">Your role</a>
+      <a href="#homework">Homework</a>
+    </nav>
+  </header>
+
+  <main class="wrap" id="lesson">
+    <header class="hero">
+      <div class="stamp">LESSON 16<br>PROJECT ARCHITECT</div>
+      <h1>Develop SpaceBuddy-Simulation</h1>
+      <p>Turn your planet simulation from a collection of ideas into a working, credible, testable application. Make the key product decisions; let your AI assistant handle routine implementation work.</p>
+    </header>
+
+    <section class="panel" id="state">
+      <span class="eyebrow">Your current starting point</span>
+      <h2>Start with what already works</h2>
+      <p>Your repository already contains <code>mvp.html</code>, local JSON data for eight planets, and 312 monthly position snapshots. The current interface loads that data, validates required fields, and calculates the separation between two planets plus a simplified transfer-time estimate.</p>
+      <div class="grid">
+        <article class="card"><h3>It uses data</h3><p><code>planet-data.json</code> stores facts and source metadata for each planet.</p></article>
+        <article class="card"><h3>It uses dates</h3><p><code>planet-ephemeris.json</code> stores local positions for selected monthly snapshots.</p></article>
+        <article class="card"><h3>Add one clear slice next</h3><p>Add one complete capability at a time instead of rewriting the entire application.</p></article>
+      </div>
+      <div class="note warning">
+        <strong>Keep this boundary:</strong> Do not treat a polished screen as proof of scientific accuracy. Give every number units, a definition, and a source. Give every visualization a visible description of its limitations.
+      </div>
+    </section>
+
+    <section class="step" id="order">
+      <span class="eyebrow">01 · Your development plan</span>
+      <h2>Why this feature order is optimal</h2>
+      <div class="illustration" role="img" aria-label="Development sequence from data to sources and verification">
+        <svg viewBox="0 0 900 270" xmlns="http://www.w3.org/2000/svg">
+          <rect width="900" height="270" fill="#fbfaf5"/>
+          <g fill="#eef1f7" stroke="#aebbd0">
+            <rect x="30" y="70" width="110" height="90" rx="12"/>
+            <rect x="170" y="70" width="110" height="90" rx="12"/>
+            <rect x="310" y="70" width="110" height="90" rx="12"/>
+            <rect x="450" y="70" width="110" height="90" rx="12"/>
+            <rect x="590" y="70" width="110" height="90" rx="12"/>
+            <rect x="730" y="70" width="110" height="90" rx="12"/>
+          </g>
+          <g fill="#17223b" text-anchor="middle" font-family="system-ui" font-size="16" font-weight="700">
+            <text x="85" y="108">Data</text><text x="225" y="108">Card</text><text x="365" y="108">Cutaway</text>
+            <text x="505" y="108">Motion</text><text x="645" y="108">Scale</text><text x="785" y="108">Quiz</text>
+          </g>
+          <g fill="#4b5670" text-anchor="middle" font-family="system-ui" font-size="13">
+            <text x="85" y="132">sources</text><text x="225" y="132">comparison</text><text x="365" y="132">limits</text>
+            <text x="505" y="132">date</text><text x="645" y="132">modes</text><text x="785" y="132">learning</text>
+          </g>
+          <g stroke="#5879a8" stroke-width="3">
+            <path d="M145 115H165"/><path d="M285 115H305"/><path d="M425 115H445"/>
+            <path d="M565 115H585"/><path d="M705 115H725"/>
+          </g>
+          <rect x="250" y="205" width="400" height="38" rx="19" fill="#e1eee6" stroke="#b9d8c5"/>
+          <text x="450" y="230" fill="#17223b" text-anchor="middle" font-family="system-ui" font-size="16" font-weight="700">Flight estimate → sources → final verification</text>
+        </svg>
+      </div>
+      <p>Use this order because it <strong>reduces uncertainty before interface complexity grows</strong>:</p>
+      <ol>
+        <li>Establish a reliable data structure and source metadata first.</li>
+        <li>Reuse that structure for detail cards and comparisons.</li>
+        <li>Add visualizations that refer to the same verified fields.</li>
+        <li>Introduce date and scale state only after the underlying data is stable.</li>
+        <li>Build the quiz and flight estimate from documented facts and formulas.</li>
+        <li>Finish with the methodology and source page, making trust part of the product.</li>
+      </ol>
+      <div class="note tip">
+        <strong>Your role:</strong> Approve fields, units, definitions, and assumptions. Do not let your AI assistant invent facts or silently fill missing values.
+      </div>
+    </section>
+
+    <section class="step" id="technology">
+      <span class="eyebrow">02 · Technology choices</span>
+      <h2>Keep your project as a static web application</h2>
+      <div class="illustration" role="img" aria-label="Architecture of HTML, CSS, JavaScript and JSON">
+        <svg viewBox="0 0 900 300" xmlns="http://www.w3.org/2000/svg">
+          <rect width="900" height="300" fill="#fbfaf5"/>
+          <g font-family="system-ui" text-anchor="middle">
+            <rect x="45" y="80" width="180" height="130" rx="16" fill="#eef1f7" stroke="#aebbd0"/>
+            <text x="135" y="125" fill="#17223b" font-size="20" font-weight="700">JSON</text>
+            <text x="135" y="153" fill="#4b5670" font-size="15">facts and sources</text>
+            <text x="135" y="178" fill="#4b5670" font-size="15">ephemeris snapshots</text>
+            <rect x="360" y="80" width="180" height="130" rx="16" fill="#f1e1be" stroke="#d8c17f"/>
+            <text x="450" y="125" fill="#17223b" font-size="20" font-weight="700">JavaScript</text>
+            <text x="450" y="153" fill="#4b5670" font-size="15">state and validation</text>
+            <text x="450" y="178" fill="#4b5670" font-size="15">calculations</text>
+            <rect x="675" y="80" width="180" height="130" rx="16" fill="#e1eee6" stroke="#b9d8c5"/>
+            <text x="765" y="125" fill="#17223b" font-size="20" font-weight="700">HTML and SVG</text>
+            <text x="765" y="153" fill="#4b5670" font-size="15">cards and controls</text>
+            <text x="765" y="178" fill="#4b5670" font-size="15">orbit and cutaway views</text>
+            <path d="M225 145H340" stroke="#5879a8" stroke-width="3"/>
+            <path d="M540 145H655" stroke="#5879a8" stroke-width="3"/>
+          </g>
+        </svg>
+      </div>
+      <div class="grid">
+        <article class="card"><h3>HTML</h3><p>Use semantic structure for accessibility and clear navigation.</p></article>
+        <article class="card"><h3>CSS</h3><p>Use responsive layouts and visible keyboard focus states.</p></article>
+        <article class="card"><h3>JavaScript</h3><p>Manage planet selection, dates, scale, quiz state, and calculations.</p></article>
+        <article class="card"><h3>JSON</h3><p>Keep scientific facts and source metadata separate from presentation code.</p></article>
+        <article class="card"><h3>SVG</h3><p>Use lightweight, accessible diagrams for orbits and cutaways.</p></article>
+        <article class="card"><h3>Tests</h3><p>Test pure functions, JSON validation, missing values, and UI rules.</p></article>
+      </div>
+      <p>Use this stack until your project requires accounts, a server, or a live API. Consider a backend only when a specific requirement justifies the added complexity.</p>
+    </section>
+
+    <section class="panel" id="features">
+      <span class="eyebrow">03 · Architecture decisions and vertical slices</span>
+      <h2>Implement one user capability at a time</h2>
+    </section>
+
+    <section class="step" id="planet-data">
+      <span class="eyebrow">Slice 1 · Planet data</span>
+      <h2>Create a complete, evidence-linked fact model</h2>
+      <div class="illustration" role="img" aria-label="The connection between a fact, units and a source">
+        <svg viewBox="0 0 900 230" xmlns="http://www.w3.org/2000/svg">
+          <rect width="900" height="230" fill="#fbfaf5"/>
+          <rect x="80" y="58" width="210" height="115" rx="14" fill="#eef1f7" stroke="#5879a8" stroke-width="3"/>
+          <rect x="345" y="58" width="210" height="115" rx="14" fill="#f1e1be" stroke="#5879a8" stroke-width="3"/>
+          <rect x="610" y="58" width="210" height="115" rx="14" fill="#e1eee6" stroke="#5879a8" stroke-width="3"/>
+          <path d="M290 115H345M555 115H610" stroke="#5879a8" stroke-width="3"/>
+          <g fill="#17223b" text-anchor="middle" font-family="system-ui" font-size="18" font-weight="700">
+            <text x="185" y="108">Fact</text><text x="450" y="108">Units</text><text x="715" y="108">Source</text>
+          </g>
+          <g fill="#4b5670" text-anchor="middle" font-family="system-ui" font-size="14">
+            <text x="185" y="138">mass and density</text><text x="450" y="138">kg, kg/m³</text><text x="715" y="138">URL and date</text>
+          </g>
+        </svg>
+      </div>
+      <p>Extend all eight planet records with fields for mass, mean density, atmosphere, pressure or pressure level, and internal layers. Store each value with its unit, definition, source, confidence label, and review date.</p>
+      <div class="note warning">
+        <strong>Scientific safety:</strong> Do not show a solid surface for a gas giant unless a source clearly defines that level. Keep internal boundaries illustrative until you have a source that supports more specific information.
+      </div>
+      <div class="note prompt">
+        <strong>AI prompt · data model</strong>
+        <pre><code>Inspect planet-data.json, development-plan.md, and project.brief.md.
+First list the current data model and every missing field.
+
+Extend only the JSON schema for mass, mean density, atmospheric
+composition, pressure or pressure-level definition, and
+illustrative internalLayers for all eight planets.
+
+Use only values that the student provides or that are already sourced in the
+repository. Never invent values. For unknown data, preserve null and
+add an explicit reliabilityLabel.
+
+Add focused validation tests for:
+1. a missing number;
+2. a missing unit;
+3. a missing sourceUrl;
+4. a missing or illustrative internal-layers value.
+
+Do not change the UI. Show the diff, test command, and decisions that
+require the student's review.</code></pre>
+      </div>
+      <p><strong>Acceptance criterion:</strong> Inspect every field for all eight planets and explain why unknown values are not displayed as zero.</p>
+    </section>
+
+    <section class="step" id="planet-card">
+      <span class="eyebrow">Slice 2 · Planet card</span>
+      <h2>Show facts and compare selected planets with Earth</h2>
+      <div class="illustration" role="img" aria-label="Two planet cards and a shared comparison unit column">
+        <svg viewBox="0 0 900 260" xmlns="http://www.w3.org/2000/svg">
+          <rect width="900" height="260" fill="#fbfaf5"/>
+          <rect x="65" y="35" width="350" height="190" rx="18" fill="#eef1f7" stroke="#aebbd0"/>
+          <rect x="485" y="35" width="350" height="190" rx="18" fill="#e1eee6" stroke="#b9d8c5"/>
+          <g fill="#17223b" font-family="system-ui" text-anchor="middle">
+            <text x="240" y="75" font-size="21" font-weight="700">Earth</text>
+            <text x="660" y="75" font-size="21" font-weight="700">Selected planet</text>
+          </g>
+          <g stroke="#d8d1bc"><line x1="95" y1="98" x2="385" y2="98"/><line x1="515" y1="98" x2="805" y2="98"/></g>
+          <g fill="#4b5670" font-family="system-ui" text-anchor="middle" font-size="15">
+            <text x="240" y="125">mass · kg</text><text x="240" y="155">density · kg/m³</text><text x="240" y="185">atmosphere · composition</text>
+            <text x="660" y="125">Earth multiplier</text><text x="660" y="155">shared unit</text><text x="660" y="185">difference from Earth</text>
+          </g>
+        </svg>
+      </div>
+      <p>Use the same field names and units for both planets. Show both the absolute value and an Earth-relative multiplier, with rounding clearly labeled.</p>
+      <div class="note prompt">
+        <strong>AI prompt · planet card and Earth comparison</strong>
+        <pre><code>Use validated planet-data.json and the existing HTML/CSS.
+Add a selected-planet card and a compact side-by-side comparison
+with Earth for mass, mean density, and atmosphere summary.
+
+Requirements:
+- use identical unit labels in both cards;
+- display "Not provided" for unknown values;
+- label Earth-relative multipliers and rounding;
+- place a source link next to every fact;
+- support keyboard selection and narrow layouts;
+- keep scientific facts in JSON, not HTML;
+- use data from JSON rather than hard-coded planet claims.
+
+First propose the DOM, state, and data flow.
+Wait for the student's approval before adding quiz or animation.
+After implementation, show the diff, test command, and browser checklist.</code></pre>
+      </div>
+      <p><strong>Acceptance criterion:</strong> Switch planets by keyboard and compare one value using the same unit, source, and uncertainty label.</p>
+    </section>
+
+    <section class="step" id="cutaway">
+      <span class="eyebrow">Slice 3 · Planet cutaway</span>
+      <h2>Separate a schematic view from measured facts</h2>
+      <div class="illustration" role="img" aria-label="Schematic circular planet cutaway with a conditional warning">
+        <svg viewBox="0 0 900 300" xmlns="http://www.w3.org/2000/svg">
+          <rect width="900" height="300" fill="#fbfaf5"/>
+          <circle cx="330" cy="150" r="118" fill="#f1e1be" stroke="#70480e" stroke-width="4"/>
+          <circle cx="330" cy="150" r="82" fill="#d6a76a" stroke="#70480e" stroke-width="3"/>
+          <circle cx="330" cy="150" r="43" fill="#70480e"/>
+          <path d="M330 32V268" stroke="#17223b" stroke-width="2" stroke-dasharray="8 8"/>
+          <g fill="#17223b" font-family="system-ui" font-size="16">
+            <text x="500" y="86" font-size="20" font-weight="700">Schematic cutaway</text>
+            <text x="500" y="125">outer region</text><text x="500" y="160">intermediate region</text><text x="500" y="195">conditional center</text>
+          </g>
+          <rect x="500" y="220" width="310" height="48" rx="10" fill="#f5e1dc" stroke="#e3b6ac"/>
+          <text x="655" y="250" fill="#17223b" text-anchor="middle" font-family="system-ui" font-size="15" font-weight="700">NOT AN EXACT INTERNAL MODEL</text>
+        </svg>
+      </div>
+      <p>Draw the cutaway in SVG: outer region, intermediate region, and conditional center. Provide text alternatives and never describe the boundaries as exact physical measurements.</p>
+      <div class="note prompt">
+        <strong>AI prompt · cutaway</strong>
+        <pre><code>Add one accessible SVG cutaway view for the selected planet.
+Use internalLayers from planet-data.json.
+
+Rules:
+- status "illustrative-only" always produces a visible warning;
+- do not draw boundaries as measured;
+- do not imply exact proportions;
+- add a text alternative for every region;
+- ensure labels and warnings work at 320px width;
+- make regions selectable or provide a details table.
+
+Do not invent layer composition. If a sourced composition is absent,
+use generic labels such as "unverified outer region".
+Show the diff and a test/inspection checklist.</code></pre>
+      </div>
+      <p><strong>Acceptance criterion:</strong> Add a clear illustration warning and make every layer description readable without relying on graphics.</p>
+    </section>
+
+    <section class="step" id="motion">
+      <span class="eyebrow">Slice 4 · Motion and date</span>
+      <h2>Connect a date to stored planetary positions</h2>
+      <div class="illustration" role="img" aria-label="Orbit diagram with date control and stored planet positions">
+        <svg viewBox="0 0 900 280" xmlns="http://www.w3.org/2000/svg">
+          <rect width="900" height="280" fill="#fbfaf5"/>
+          <g fill="none" stroke="#c9d2e6" stroke-width="3">
+            <ellipse cx="440" cy="140" rx="250" ry="95"/>
+            <ellipse cx="440" cy="140" rx="175" ry="68"/>
+            <ellipse cx="440" cy="140" rx="100" ry="39"/>
+          </g>
+          <circle cx="440" cy="140" r="34" fill="#f1c15b"/>
+          <circle cx="690" cy="140" r="16" fill="#5879f2"/>
+          <circle cx="615" cy="140" r="11" fill="#b8791c"/>
+          <circle cx="540" cy="140" r="8" fill="#67d69d"/>
+          <rect x="60" y="94" width="170" height="92" rx="12" fill="#eef1f7" stroke="#aebbd0"/>
+          <g fill="#17223b" font-family="system-ui" text-anchor="middle">
+            <text x="145" y="130" font-size="15" font-weight="700">Observation date</text>
+            <text x="145" y="158" font-size="16">2000–2025</text>
+            <text x="145" y="178" font-size="13">local snapshot</text>
+          </g>
+          <text x="585" y="250" fill="#4b5670" font-family="system-ui" font-size="14">Do not interpolate positions without a clear approved rule.</text>
+        </svg>
+      </div>
+      <p>Treat motion as a state flow: date → month index → stored vectors → updated coordinates. Show a clear error for an unsupported month instead of silently using an adjacent snapshot.</p>
+      <div class="note prompt">
+        <strong>AI prompt · date and positions</strong>
+        <pre><code>Inspect planet-ephemeris.json and mvp.html.
+Extract position lookup and date update behavior into small,
+testable functions without changing the model or adding live APIs.
+
+Requirements:
+- supported date is the first day of a stored UTC month;
+- missing month produces an accessible error;
+- no interpolation unless the student approves and tests it;
+- orbit view clearly states approximate or schematic scale;
+- controls support keyboard and reset;
+- pure calculation tests cover a valid Earth month and an invalid month.
+
+Do not add N-body gravity or nudge exactness claims.
+Implement one smallest vertical slice and report evidence.</code></pre>
+      </div>
+      <p><strong>Acceptance criterion:</strong> Explain which JSON vector is read when the month changes and identify the snapshot limitation in the interface.</p>
+    </section>
+
+    <section class="step" id="scale">
+      <span class="eyebrow">Slice 5 · Scale</span>
+      <h2>Switch between distance and size views</h2>
+      <div class="illustration" role="img" aria-label="Two scale modes for distances and planet sizes">
+        <svg viewBox="0 0 900 270" xmlns="http://www.w3.org/2000/svg">
+          <rect width="900" height="270" fill="#fbfaf5"/>
+          <rect x="40" y="35" width="390" height="200" rx="16" fill="#eef1f7" stroke="#aebbd0"/>
+          <rect x="470" y="35" width="390" height="200" rx="16" fill="#e1eee6" stroke="#b9d8c5"/>
+          <g fill="#17223b" text-anchor="middle" font-family="system-ui" font-size="16" font-weight="700">
+            <text x="235" y="72">Distance mode</text><text x="665" y="72">Size mode</text>
+          </g>
+          <g fill="none" stroke="#5879a8" stroke-width="3"><line x1="95" y1="145" x2="375" y2="145"/><line x1="95" y1="188" x2="375" y2="188"/></g>
+          <circle cx="235" cy="145" r="22" fill="#f1c15b"/>
+          <circle cx="665" cy="145" r="15" fill="#5879f2"/>
+          <circle cx="755" cy="145" r="58" fill="#67d69d" opacity=".7"/>
+          <g fill="#4b5670" text-anchor="middle" font-family="system-ui" font-size="14">
+            <text x="235" y="215">orbit rings remain schematic</text><text x="665" y="215">relative sizes use one documented rule</text>
+          </g>
+        </svg>
+      </div>
+      <p>Distinguish these two modes. In distance mode, preserve the general order and meaning of orbital distances without claiming true-scale rendering. In size mode, normalize planet radii or diameters with one documented rule.</p>
+      <div class="note warning">
+        <strong>Keep this check:</strong> Do not hide scale distortion. State what is normalized and never mix normalized planet size with a real orbital interval.
+      </div>
+      <div class="note prompt">
+        <strong>AI prompt · scale controls</strong>
+        <pre><code>Add one mutually exclusive control with "Distances" and "Sizes".
+
+State rules:
+- selected planet and date remain unchanged;
+- only the visual transform changes;
+- Distance mode uses documented orbital rings and a visible
+  "schematic" label;
+- Size mode uses planet radii or diameters with one unit basis;
+- unsupported data disables the view and explains why.
+
+Add keyboard-accessible controls, a state-preservation test,
+and a 320px layout check.
+Do not change scientific values or infer radii.
+Inspect the existing CSS before proposing a new layout.</code></pre>
+      </div>
+      <p><strong>Acceptance criterion:</strong> Switch modes and explain what is scaled, what normalization is used, and what remains schematic.</p>
+    </section>
+
+    <section class="step" id="quiz">
+      <span class="eyebrow">Slice 6 · Quiz</span>
+      <h2>Test understanding, not visual recognition</h2>
+      <div class="illustration" role="img" aria-label="Five quiz stages with explanations and retries">
+        <svg viewBox="0 0 900 220" xmlns="http://www.w3.org/2000/svg">
+          <rect width="900" height="220" fill="#fbfaf5"/>
+          <g fill="#eef1f7" stroke="#aebbd0">
+            <circle cx="130" cy="105" r="48"/><circle cx="280" cy="105" r="48"/><circle cx="430" cy="105" r="48"/>
+            <circle cx="580" cy="105" r="48"/><circle cx="730" cy="105" r="48"/>
+          </g>
+          <g fill="#17223b" text-anchor="middle" font-family="system-ui" font-size="22" font-weight="700">
+            <text x="130" y="114">1</text><text x="280" y="114">2</text><text x="430" y="114">3</text><text x="580" y="114">4</text><text x="730" y="114">5</text>
+          </g>
+          <g stroke="#5879a8" stroke-width="3">
+            <line x1="178" y1="105" x2="232" y2="105"/><line x1="328" y1="105" x2="382" y2="105"/>
+            <line x1="478" y1="105" x2="532" y2="105"/><line x1="628" y1="105" x2="682" y2="105"/>
+          </g>
+          <text x="450" y="180" fill="#4b5670" text-anchor="middle" font-family="system-ui" font-size="14">answer → explanation → source → retry</text>
+        </svg>
+      </div>
+      <p>Create exactly five questions about comparisons, atmospheres, orbits, cutaways, and limitations. For both correct and incorrect answers, show an explanation and a link to the relevant content or methodology.</p>
+      <div class="note prompt">
+        <strong>AI prompt · quiz</strong>
+        <pre><code>Create exactly five quiz questions for the Planet Explorer.
+Use only reviewed planet-data facts or explicitly labeled methods.
+Do not create facts that do not exist in the app.
+
+Each question needs:
+- prompt;
+- three or four options;
+- correctIndex;
+- explanation for every incorrect option;
+- sourceUrl or methodId;
+- retry behavior.
+
+Add accessible radio controls, immediate feedback, progress,
+reset, and keyboard navigation.
+Test that retry cannot reuse stale selections and that every
+explanation is complete.
+Do not add achievements or account-based scoring.
+Return the data schema, UI changes, and test command.</code></pre>
+      </div>
+      <p><strong>Acceptance criterion:</strong> Trace all five answers to data or methodology, and give every incorrect response a specific explanation.</p>
+    </section>
+
+    <section class="step" id="travel">
+      <span class="eyebrow">Slice 7 · Flight calculator</span>
+      <h2>Separate distance, speed, and the time model</h2>
+      <div class="illustration" role="img" aria-label="Flight-time equation using distance and speed">
+        <svg viewBox="0 0 900 250" xmlns="http://www.w3.org/2000/svg">
+          <rect width="900" height="250" fill="#fbfaf5"/>
+          <g font-family="system-ui" text-anchor="middle">
+            <rect x="70" y="65" width="220" height="120" rx="16" fill="#eef1f7" stroke="#aebbd0"/>
+            <rect x="340" y="65" width="220" height="120" rx="16" fill="#f1e1be" stroke="#d8c17f"/>
+            <rect x="610" y="65" width="220" height="120" rx="16" fill="#e1eee6" stroke="#b9d8c5"/>
+            <text x="180" y="115" fill="#17223b" font-size="19" font-weight="700">distance</text><text x="180" y="145" fill="#4b5670" font-size="15">million km or km</text>
+            <text x="450" y="115" fill="#17223b" font-size="19" font-weight="700">speed</text><text x="450" y="145" fill="#4b5670" font-size="15">km/s or km/h</text>
+            <text x="720" y="115" fill="#17223b" font-size="19" font-weight="700">time</text><text x="720" y="145" fill="#4b5670" font-size="15">days and years</text>
+          </g>
+          <g stroke="#5879a8" stroke-width="3"><line x1="290" y1="125" x2="340" y2="125"/><line x1="560" y1="125" x2="610" y2="125"/></g>
+          <rect x="280" y="205" width="340" height="34" rx="17" fill="#f5e1dc" stroke="#e3b6ac"/>
+          <text x="450" y="227" fill="#17223b" text-anchor="middle" font-family="system-ui" font-size="15" font-weight="700">time = distance / speed</text>
+        </svg>
+      </div>
+      <p>Accept a selected speed and an educational distance. Convert units and output days plus Earth-years. In snapshot mode, use a stored interplanetary distance. In a transfer model, label circular and coplanar assumptions.</p>
+      <div class="note prompt">
+        <strong>AI prompt · flight calculator and tests</strong>
+        <pre><code>Build a pure travel-time module and a small UI.
+Separate inputs, conversion, calculation, and rendering.
+
+Inputs:
+- destination planet;
+- a speed profile or custom finite positive speed;
+- optional snapshot epoch already available in mvp.html.
+
+Return explicit validation for missing planet, missing speed,
+zero or negative speed, and unsupported units.
+Use time = distance / speed and document constants and rounding.
+Add tests for a documented example and invalid speed.
+Do not present a result as a real flight plan.
+Document omitted effects: acceleration, launch windows,
+gravity assists, fuel, orbital alignment, and arrival braking.
+Show equations, units, and the exact test command.</code></pre>
+      </div>
+      <p><strong>Acceptance criterion:</strong> Independently recalculate a fixed example, while zero or negative speed produces an error rather than infinity.</p>
+    </section>
+
+    <section class="step" id="sources">
+      <span class="eyebrow">Slice 8 · Sources and methodology</span>
+      <h2>Publish numbers with their origin and limits</h2>
+      <div class="illustration" role="img" aria-label="Evidence chain from source to model to limitation">
+        <svg viewBox="0 0 900 250" xmlns="http://www.w3.org/2000/svg">
+          <rect width="900" height="250" fill="#fbfaf5"/>
+          <rect x="35" y="70" width="190" height="110" rx="14" fill="#eef1f7" stroke="#5879a8" stroke-width="3"/>
+          <rect x="355" y="70" width="190" height="110" rx="14" fill="#f1e1be" stroke="#5879a8" stroke-width="3"/>
+          <rect x="675" y="70" width="190" height="110" rx="14" fill="#e1eee6" stroke="#5879a8" stroke-width="3"/>
+          <g stroke="#5879a8" stroke-width="3"><line x1="225" y1="125" x2="355" y2="125"/><line x1="545" y1="125" x2="675" y2="125"/></g>
+          <g fill="#17223b" text-anchor="middle" font-family="system-ui" font-size="18" font-weight="700">
+            <text x="130" y="112">Source</text><text x="450" y="112">Model</text><text x="770" y="112">Limitation</text>
+          </g>
+          <g fill="#4b5670" text-anchor="middle" font-family="system-ui" font-size="14">
+            <text x="130" y="142">URL and date</text><text x="450" y="142">formula</text><text x="770" y="142">precision limit</text>
+            <text x="130" y="164">definition</text><text x="450" y="164">units</text><text x="770" y="164">unknown</text>
+          </g>
+        </svg>
+      </div>
+      <p>Add a dedicated sources-and-methodology page. Explain where data came from, how units are converted, which visuals are schematic, and which calculations are idealized.</p>
+      <div class="note prompt">
+        <strong>AI prompt · sources and methodology</strong>
+        <pre><code>Create sources-and-methodology.html and a source index derived
+from planet-data.json and planet-ephemeris.json.
+
+For each field or data block, document:
+- source title and URL;
+- access or version date;
+- exact definition;
+- original unit;
+- conversion;
+- uncertainty or approximation status;
+- whether the UI is data-driven or illustrative.
+
+For ephemerides, document coordinate frame, UT time scale,
+position unit, and snapshot range.
+For flight estimates, document equations and omitted real-world effects.
+Do not claim independent scientific review unless the student provides evidence.
+Run link and metadata checks before reporting success.
+Keep external source links accessible and use safe link attributes.</code></pre>
+      </div>
+      <p><strong>Acceptance criterion:</strong> Select any key number and find its source, unit, definition, model, or limitation.</p>
+    </section>
+
+    <section class="step" id="architecture-role">
+      <span class="eyebrow">04 · Architect role with AI assistance</span>
+      <h2>Manage scope, boundaries, and evidence</h2>
+      <div class="illustration" role="img" aria-label="Architect decision, AI implementation, and student verification cycle">
+        <svg viewBox="0 0 900 260" xmlns="http://www.w3.org/2000/svg">
+          <rect width="900" height="260" fill="#fbfaf5"/>
+          <rect x="55" y="70" width="170" height="110" rx="16" fill="#eef1f7" stroke="#aebbd0"/>
+          <rect x="365" y="70" width="170" height="110" rx="16" fill="#f1e1be" stroke="#d8c17f"/>
+          <rect x="675" y="70" width="170" height="110" rx="16" fill="#e1eee6" stroke="#b9d8c5"/>
+          <g fill="#17223b" text-anchor="middle" font-family="system-ui" font-size="18" font-weight="700">
+            <text x="140" y="115">You decide</text><text x="450" y="115">AI implements</text><text x="760" y="115">You verify</text>
+          </g>
+          <g fill="#4b5670" text-anchor="middle" font-family="system-ui" font-size="14">
+            <text x="140" y="145">scope and criteria</text><text x="450" y="145">routine code</text><text x="760" y="145">diff and tests</text>
+          </g>
+          <g fill="none" stroke="#5879a8" stroke-width="3"><path d="M225 125H365"/><path d="M535 125H675"/><path d="M760 180C760 210 140 210 140 180"/></g>
+        </svg>
+      </div>
+      <table>
+        <thead><tr><th>You decide</th><th>The AI assistant implements</th><th>Do not delegate</th></tr></thead>
+        <tbody>
+          <tr><td>Scope, UX, units, assumptions, and accuracy</td><td>Reusable code, SVG markup, fixtures, and formatting</td><td>Scientific truth, sources, scope approval, and final verification</td></tr>
+          <tr><td>Which uncertainty to resolve next</td><td>Diff analysis, implementation options, and tests</td><td>Blind acceptance of generated suggestions</td></tr>
+          <tr><td>Which acceptance checks are mandatory</td><td>Implementation and execution of a small test</td><td>Declaring completion without evidence</td></tr>
+        </tbody>
+      </table>
+
+      <details>
+        <summary>Your main prompt for the next implementation phase</summary>
+        <div class="note prompt">
+          <pre><code>Act as an implementation assistant for SpaceBuddy-Simulation.
+Before changing code:
+1. Read project.brief.md and development-plan.md.
+2. Inspect the current git diff and existing HTML/JSON structure.
+3. Restate the selected feature and its acceptance criteria.
+4. List assumptions and unresolved requirements.
+5. Ask to confirm scope if there is ambiguity.
+
+Implement only the approved vertical slice.
+Keep it in static HTML, CSS, JavaScript, and JSON unless the student approves
+a new dependency. Use the existing data-first architecture.
+Never invent scientific facts or sources.
+Label schematic, estimated, and illustrative output.
+Do not rewrite unrelated files.
+Add focused tests for the behavior introduced.
+Run the smallest relevant test command.
+Summarize changed files, evidence, limitations, and the next smallest task.</code></pre>
+        </div>
+      </details>
+
+      <details>
+        <summary>Your code-review prompt before a commit</summary>
+        <div class="note prompt">
+          <pre><code>Review only the current unstaged diff for scientific and UX regressions.
+Check:
+- data values and units come from reviewed JSON;
+- source URLs are used, not fabricated;
+- missing values are explicit;
+- approximate boundaries and ephemerides are disclosed;
+- pure calculations have focused tests;
+- mobile width and keyboard interactions work;
+- no unrelated files or dependencies changed.
+
+Report only concrete findings with file and line references.
+Separate blockers, risks, and optional improvements.
+Do not edit code unless the student approves the findings.
+Explain how to reproduce any issue.</code></pre>
+        </div>
+      </details>
+    </section>
+
+    <section class="panel" id="homework">
+      <span class="eyebrow">Homework · 2–3 weeks</span>
+      <h2>Turn the plan into eight verified deliveries</h2>
+      <ol>
+        <li><strong>Week 1: Data.</strong> Complete a verified JSON schema and validator for eight planets.</li>
+        <li><strong>Week 1: Card.</strong> Add the planet card and Earth comparison, then complete a keyboard review.</li>
+        <li><strong>Week 2: Cutaway and motion.</strong> Add the illustrative SVG cutaway and stored-date control.</li>
+        <li><strong>Week 2: Scale and quiz.</strong> Add both scale modes and five traceable quiz questions.</li>
+        <li><strong>Week 3: Flight and sources.</strong> Add the calculator, methodology page, and final tests.</li>
+      </ol>
+
+      <h3>Your task completion card</h3>
+      <pre><code>Feature:
+Product decision:
+Files changed:
+Data sources verified:
+Assumptions disclosed:
+Test command:
+Test result:
+Keyboard test:
+Mobile test:
+Browser defect found:
+Correction made:
+Known limitation:
+Next smallest task:</code></pre>
+
+      <h3>Your questions for a design review</h3>
+      <ul>
+        <li>Why did you choose this slice next?</li>
+        <li>Which facts belong in JSON and which values belong in application state?</li>
+        <li>Where can you distinguish measured from illustrative information?</li>
+        <li>Why does changing the date differ from a live ephemeris API?</li>
+        <li>How could your calculator be wrong even if your formula is correct?</li>
+        <li>Which result is not proof of scientific accuracy?</li>
+        <li>Which routine tasks did you delegate to AI, and which decisions did you keep?</li>
+      </ul>
+      <div class="note success">
+        <strong>Definition of done:</strong> Select a planet, compare it with Earth, inspect an illustrative cutaway, change date and scale, complete the quiz, calculate an idealized flight estimate, and open the source or limitation for every key result.
+      </div>
+    </section>
+
+    <section class="step">
+      <span class="eyebrow">Next session</span>
+      <h2>Start with the first unfinished slice</h2>
+      <p>Choose only <strong>one</strong> feature and give the AI assistant a concrete scope, data contract, and acceptance criteria. After diff review and testing, repeat the cycle for the next slice.</p>
+      <div class="note info">
+        <strong>Project rule:</strong> Do not allow AI to expand scope merely because an expansion is easy. Keep every vertical slice small, verifiable, and scientifically honest.
+      </div>
+    </section>
+  </main>
+</body>
+</html>
